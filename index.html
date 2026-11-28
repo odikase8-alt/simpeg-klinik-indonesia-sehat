@@ -7,7 +7,41 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <!-- HALAMAN LOGIN -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">KS</div>
+        <h2>KLINIK INDONESIA SEHAT</h2>
+        <p>Sistem Informasi Kepegawaian (SIMPEG)</p>
+      </div>
+
+      <form id="formLogin" class="login-form">
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Masukkan username" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password" required />
+        </div>
+        <p id="loginError" class="login-error hidden">Username atau password salah!</p>
+        <button type="submit" class="btn-primary btn-full">Masuk ke Sistem</button>
+      </form>
+
+      <div class="login-demo-box">
+        <p><strong>Akun Demo Pengujian:</strong></p>
+        <small>Admin: <code>admin</code> / <code>admin123</code></small><br />
+        <small>Pimpinan: <code>pimpinan</code> / <code>klinik2026</code></small>
+        <button type="button" id="btnIsiDemoLogin" class="btn-secondary btn-full" style="margin-top: 0.6rem;">
+          Isi Otomatis Akun Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA (MUNCUL SETELAH LOGIN) -->
+  <div id="appShell" class="app-shell hidden">
     <aside id="sidebar" class="sidebar no-print">
       <div class="sidebar-brand">
         <h2>KLINIK SEHAT</h2>
@@ -36,8 +70,10 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <span id="userBadge" class="user-badge">Admin</span>
           <button type="button" id="btnCetakHalaman" class="btn-outline-light">Cetak Halaman Ini</button>
           <button type="button" id="btnResetSemua" class="btn-light-sm">Reset Data Demo</button>
+          <button type="button" id="btnLogout" class="btn-danger-sm">Keluar</button>
         </div>
       </header>
 
@@ -500,7 +536,7 @@
               <ul class="profile-meta">
                 <li><strong>Institusi / Studi:</strong> <span id="profKampus">Universitas Citra Bangsa • S1 Teknologi Informasi</span></li>
                 <li><strong>Domisili:</strong> <span id="profLokasi">Kota Kupang, Nusa Tenggara Timur</span></li>
-                <li><strong>Proyek:</strong> SIMPEG Klinik Indonesia Sehat (`index.html`, `style.css`, `script.js`, GitHub Pages)</li>
+                <li><strong>Proyek:</strong> SIMPEG Klinik Indonesia Sehat (index.html, style.css, script.js, GitHub Pages)</li>
               </ul>
             </div>
           </div>
