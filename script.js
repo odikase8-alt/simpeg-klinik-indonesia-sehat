@@ -1,4 +1,12 @@
 const DB_KEY = "simpeg_klinik_indonesia_sehat_no_edit_del_v1";
+const AUTH_SESSION_KEY = "simpeg_klinik_auth_session_v1";
+
+// Daftar akun pengguna yang diizinkan masuk
+const USERS_DB = [
+  { username: "admin", password: "password_admin", nama: "Admin HRD", role: "Administrator" },
+  { username: "pimpinan", password: "password_pimpinan", nama: "dr. Hendra Wijaya", role: "Pimpinan Klinik" },
+  { username: "staf", password: "password_staf", nama: "Staf Kepegawaian", role: "Operator" }
+];
 
 const profilPembuat = {
   nama: "Odi Kase",
@@ -93,6 +101,59 @@ const defaultState = {
 
 let state = JSON.parse(localStorage.getItem(DB_KEY)) || structuredClone(defaultState);
 
+/* --- LOGIKA AUTENTIKASI (LOGIN & LOGOUT) --- */
+const loginScreen = document.getElementById("loginScreen");
+const appShell = document.getElementById("appShell");
+const formLogin = document.getElementById("formLogin");
+const loginError = document.getElementById("loginError");
+const userBadge = document.getElementById("userBadge");
+
+function cekSesiLogin() {
+  const savedUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY));
+  if (savedUser) {
+    loginScreen.classList.add("hidden");
+    appShell.classList.remove("hidden");
+    userBadge.textContent = `${savedUser.nama} (${savedUser.role})`;
+    renderAll();
+  } else {
+    appShell.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+  }
+}
+
+document.getElementById("btnIsiDemoLogin").addEventListener("click", () => {
+  document.getElementById("loginUsername").value = "admin";
+  document.getElementById("loginPassword").value = "password_admin";
+  loginError.classList.add("hidden");
+});
+
+formLogin.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const uname = document.getElementById("loginUsername").value.trim().toLowerCase();
+  const pass = document.getElementById("loginPassword").value;
+
+  const found = USERS_DB.find((u) => u.username === uname && u.password === pass);
+  if (!found) {
+    loginError.classList.remove("hidden");
+    return;
+  }
+
+  loginError.classList.add("hidden");
+  sessionStorage.setItem(
+    AUTH_SESSION_KEY,
+    JSON.stringify({ username: found.username, nama: found.nama, role: found.role })
+  );
+  formLogin.reset();
+  cekSesiLogin();
+});
+
+document.getElementById("btnLogout").addEventListener("click", () => {
+  if (!confirm("Yakin ingin keluar dari sistem SIMPEG?")) return;
+  sessionStorage.removeItem(AUTH_SESSION_KEY);
+  cekSesiLogin();
+});
+
+/* --- LOGIKA UTAMA APLIKASI --- */
 const pageMeta = {
   dashboard: ["Dashboard", "Ringkasan Operasional Klinik Indonesia Sehat"],
   pegawai: ["Data Pegawai", "Registrasi, Daftar Pegawai & Cetak Dokumen"],
@@ -579,4 +640,5 @@ document.getElementById("btnResetSemua").addEventListener("click", () => {
   renderAll();
 });
 
-renderAll();
+// Jalankan pengecekan sesi saat halaman dimuat
+cekSesiLogin();
