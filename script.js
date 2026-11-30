@@ -1,717 +1,810 @@
-const DB_KEY = "simpeg_klinik_indonesia_sehat_no_edit_del_v2";
-const AUTH_SESSION_KEY = "simpeg_klinik_auth_session_v1";
-
-// Daftar akun pengguna yang diizinkan masuk
-const USERS_DB = [
-  { username: "admin", password: "password_admin", nama: "Admin HRD", role: "Administrator" },
-  { username: "pimpinan", password: "password_pimpinan", nama: "dr. Hendra Wijaya", role: "Pimpinan Klinik" },
-  { username: "staf", password: "password_staf", nama: "Staf Kepegawaian", role: "Operator" }
-];
-
-const profilPembuat = {
-  nama: "Odi Kase",
-  role: "Pengembang Sistem Informasi Kepegawaian (SIMPEG)",
-  kampus: "Universitas Citra Bangsa • S1 Teknologi Informasi",
-  lokasi: "Kota Kupang, Nusa Tenggara Timur"
+const STORAGE_KEYS = {
+  SESSION: "simpeg_kis_session_v80",
+  DATA: "simpeg_kis_data_v80"
 };
 
-// Generator 80 Data Pegawai Klinik Indonesia Sehat
+const USERS_DB = [
+  { username: "admin", password: "123", name: "Admin HRD", role: "Administrator" },
+  { username: "pimpinan", password: "123", name: "dr. Hendra Wijaya", role: "Pimpinan Klinik" },
+  { username: "staf", password: "123", name: "Odi Kase", role: "Staf Pegawai" }
+];
+
+const DEFAULT_FOTO_PROFIL = "foto-profil.jpg";
+
+const NAMA_DEPAN = [
+  "Odi", "Maria", "Rina", "Budi", "Siti", "Agus", "Dewi", "Yohanes", "Tri", "Rizky",
+  "Putri", "Dian", "Hendra", "Lestari", "Fajar", "Nadia", "Antonius", "Yuliana", "Andi", "Melati",
+  "Kurniawan", "Vina", "Samuel", "Ayu", "Wahyu", "Febri", "Tania", "Bagas", "Clarissa", "Immanuel",
+  "Sari", "Dimas", "Ratna", "Eko", "Indah", "Rian", "Novita", "Gideon", "Mega", "Arif"
+];
+
+const NAMA_BELAKANG = [
+  "Kase", "Natalia", "Wulandari", "Santoso", "Rahmawati", "Pratama", "Lestari", "Dethan",
+  "Wijaya", "Saputra", "Anggraini", "Puspitasari", "Hidayat", "Maharani", "Kurnia", "Sihaloho",
+  "Nugroho", "Tampubolon", "Bara", "Liem"
+];
+
+const JABATAN_POOL = [
+  { jabatan: "Dokter Umum", unit: "Poliklinik Umum & Rawat Jalan", pokok: 7500000, tunjangan: 2500000, shift: "08:00 - 14:00 WITA" },
+  { jabatan: "Perawat", unit: "Ruang Tindakan & IGD Klinik", pokok: 4200000, tunjangan: 1100000, shift: "07:30 - 14:30 WITA" },
+  { jabatan: "Apoteker", unit: "Instalasi Farmasi Klinik", pokok: 5400000, tunjangan: 1500000, shift: "08:00 - 15:00 WITA" },
+  { jabatan: "Analis Laboratorium", unit: "Laboratorium Medis Klinik", pokok: 4600000, tunjangan: 1200000, shift: "07:30 - 14:30 WITA" },
+  { jabatan: "Admin HRD", unit: "Administrasi & SIMPEG", pokok: 4500000, tunjangan: 1350000, shift: "08:00 - 15:00 WITA" },
+  { jabatan: "Kepala Klinik", unit: "Manajemen Utama Klinik", pokok: 9000000, tunjangan: 3500000, shift: "08:30 - 15:30 WITA" }
+];
+
+const ALAMAT_POOL = [
+  "Jl. Timor Raya No. 28, Kota Kupang, NTT",
+  "Jl. El Tari No. 15, Oebobo, Kota Kupang, NTT",
+  "Jl. Frans Seda No. 40, Kelapa Lima, Kota Kupang, NTT",
+  "Jl. W.J. Lalamentik No. 82, Oebufu, Kota Kupang, NTT",
+  "Jl. Piet A. Tallo No. 19, Maulafa, Kota Kupang, NTT",
+  "Jl. Jenderal Sudirman No. 54, Alak, Kota Kupang, NTT"
+];
+
+function capitalizeWords(str) {
+  return str
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
 function generate80Pegawai() {
-  const dataAwal = [
-    {
-      id: 1,
-      noStr: "STR-3111100126001",
-      nama: "dr. Hendra Wijaya",
-      profesi: "Dokter Umum",
-      unit: "Poli Umum & IGD",
-      shift: "Pagi (07.00 - 14.00)",
-      status: "Aktif",
-      gajiPokok: 6500000,
-      tunjangan: 2500000,
-      hp: "081234560001",
-      tglMasuk: "2023-03-10"
-    },
-    {
-      id: 2,
-      noStr: "STR-140152126002",
-      nama: "Ns. Rini Marlina, S.Kep",
-      profesi: "Perawat",
-      unit: "Poli Umum & IGD",
-      shift: "Pagi (07.00 - 14.00)",
-      status: "Aktif",
-      gajiPokok: 3800000,
-      tunjangan: 1200000,
-      hp: "081234560002",
-      tglMasuk: "2022-08-01"
-    },
-    {
-      id: 3,
-      noStr: "STR-150252126003",
-      nama: "Dewi Lestari, A.Md.Keb",
-      profesi: "Bidan",
-      unit: "Poli KIA & Kebidanan",
-      shift: "Siang (14.00 - 21.00)",
-      status: "Cuti",
-      gajiPokok: 3600000,
-      tunjangan: 1000000,
-      hp: "081234560003",
-      tglMasuk: "2023-06-20"
+  const daftar = [];
+
+  for (let i = 1; i <= 80; i++) {
+    const numStr = String(i).padStart(3, "0");
+    const id = `PGW-${numStr}`;
+    const nip = `537104120598${String(1000 + i)}`;
+
+    let nama = "";
+    let prof = JABATAN_POOL[(i - 1) % JABATAN_POOL.length];
+    let alamat = ALAMAT_POOL[(i - 1) % ALAMAT_POOL.length];
+    let kehadiran = `${92 + (i % 8)}%`;
+    let status = i % 16 === 0 ? "Cuti" : i % 29 === 0 ? "Nonaktif" : "Aktif";
+
+    if (i === 1) {
+      nama = "Odi Kase";
+      prof = JABATAN_POOL[4];
+      kehadiran = "99%";
+      status = "Aktif";
+    } else if (i === 2) {
+      nama = "dr. Maria Natalia";
+      prof = JABATAN_POOL[0];
+      kehadiran = "98%";
+      status = "Aktif";
+    } else if (i === 3) {
+      nama = "Rina Wulandari, S.Kep";
+      prof = JABATAN_POOL[1];
+      kehadiran = "96%";
+      status = "Cuti";
+    } else {
+      const depan = capitalizeWords(NAMA_DEPAN[(i - 1) % NAMA_DEPAN.length]);
+      const belakang = capitalizeWords(NAMA_BELAKANG[(i * 3) % NAMA_BELAKANG.length]);
+      nama = prof.jabatan === "Dokter Umum" || prof.jabatan === "Kepala Klinik"
+        ? `dr. ${depan} ${belakang}`
+        : `${depan} ${belakang}`;
     }
-  ];
 
-  const namaDepan = [
-    "Aditya", "Bagas", "Citra", "Dian", "Eka", "Fajar", "Gita", "Hadi",
-    "Indah", "Joko", "Kartika", "Lukman", "Maya", "Nanda", "Oktavia", "Putra",
-    "Qori", "Rina", "Surya", "Tari", "Umar", "Vina", "Wahyu", "Yulia", "Zainal",
-    "Agus", "Bella", "Candra", "Desi", "Erik", "Fitri", "Galih", "Hana", "Irfan",
-    "Julia", "Kurniawan", "Laras", "Melati", "Nugroho", "Putri", "Rama", "Sari",
-    "Taufik", "Utami", "Vicky", "Wulan", "Yusuf", "Zahra", "Arif", "Ratna"
-  ];
-
-  const namaBelakang = [
-    "Pratama", "Saputra", "Wulandari", "Kusuma", "Santoso", "Permata", "Nugraha",
-    "Rahmawati", "Setiawan", "Anggraini", "Hidayat", "Puspita", "Wibowo", "Maharani",
-    "Kurnia", "Firmansyah", "Lestari", "Susanto", "Handayani", "Maulana", "Safitri",
-    "Ramadhan", "Kartini", "Gunawan", "Oktaviani", "Suryadi", "Melinda", "Halim",
-    "Purnama", "Yulianti", "Syahputra", "Novitasari", "Hermawan", "Ayu", "Hakim"
-  ];
-
-  const konfigurasiProfesi = [
-    { profesi: "Dokter Umum", unit: "Poli Umum & IGD", prefix: "dr. ", suffix: "", gaji: 6500000, tunj: 2500000 },
-    { profesi: "Dokter Gigi", unit: "Poli Gigi", prefix: "drg. ", suffix: "", gaji: 6200000, tunj: 2200000 },
-    { profesi: "Perawat", unit: "Poli Umum & IGD", prefix: "Ns. ", suffix: ", S.Kep", gaji: 3800000, tunj: 1200000 },
-    { profesi: "Bidan", unit: "Poli KIA & Kebidanan", prefix: "", suffix: ", A.Md.Keb", gaji: 3600000, tunj: 1000000 },
-    { profesi: "Apoteker", unit: "Instalasi Farmasi", prefix: "apt. ", suffix: ", S.Farm", gaji: 4500000, tunj: 1500000 },
-    { profesi: "Administrasi", unit: "Pendaftaran & Kasir", prefix: "", suffix: ", S.E", gaji: 3200000, tunj: 800000 }
-  ];
-
-  const daftarShift = [
-    "Pagi (07.00 - 14.00)",
-    "Siang (14.00 - 21.00)",
-    "Malam (21.00 - 07.00)"
-  ];
-
-  const hasil = [...dataAwal];
-
-  for (let i = 4; i <= 80; i++) {
-    const cfg = konfigurasiProfesi[(i - 4) % konfigurasiProfesi.length];
-    const depan = namaDepan[(i * 3) % namaDepan.length];
-    const belakang = namaBelakang[(i * 7) % namaBelakang.length];
-    const namaLengkap = `${cfg.prefix}${depan} ${belakang}${cfg.suffix}`;
-
-    const urut = String(i).padStart(4, "0");
-    const tahun = 2021 + (i % 5);
-    const bulan = String((i % 12) + 1).padStart(2, "0");
-    const hari = String((i % 27) + 1).padStart(2, "0");
-
-    let status = "Aktif";
-    if (i % 19 === 0) status = "Cuti";
-    else if (i % 29 === 0) status = "Non-Aktif";
-
-    hasil.push({
-      id: i,
-      noStr: `STR-311110012${urut}`,
-      nama: namaLengkap,
-      profesi: cfg.profesi,
-      unit: cfg.unit,
-      shift: daftarShift[i % daftarShift.length],
-      status: status,
-      gajiPokok: cfg.gaji,
-      tunjangan: cfg.tunj,
-      hp: `08123456${urut}`,
-      tglMasuk: `${tahun}-${bulan}-${hari}`
+    daftar.push({
+      id,
+      nip,
+      nama,
+      alamat,
+      unit: "Klinik Indonesia Sehat",
+      jabatan: prof.jabatan,
+      penugasan: prof.unit,
+      kehadiran,
+      gajiPokok: prof.pokok + ((i % 5) * 100000),
+      tunjangan: prof.tunjangan + ((i % 4) * 50000),
+      status,
+      shift: prof.shift,
+      fotoNama: DEFAULT_FOTO_PROFIL,
+      fotoSrc: DEFAULT_FOTO_PROFIL
     });
   }
 
-  return hasil;
+  return daftar;
 }
 
-const defaultState = {
-  potonganGaji: 150000,
-  pegawai: generate80Pegawai(),
-  kehadiran: [
-    { id: 1, tanggal: "2026-11-28", pegawaiId: 1, status: "Hadir", catatan: "Shift pagi IGD" },
-    { id: 2, tanggal: "2026-11-28", pegawaiId: 2, status: "Hadir", catatan: "Triage & rawat luka" }
-  ],
-  cuti: [
-    {
-      id: 1,
-      pegawaiId: 3,
-      jenis: "Cuti Tahunan",
-      mulai: "2026-11-26",
-      selesai: "2026-11-30",
-      alasan: "Keperluan keluarga",
-      status: "Disetujui"
+function createInitialData() {
+  const pegawai80 = generate80Pegawai();
+
+  const kehadiran80 = pegawai80.map((p, idx) => {
+    const isCuti = p.status === "Cuti";
+    const isNonaktif = p.status === "Nonaktif";
+    return {
+      tanggal: "30 Nov 2026",
+      nama: p.nama,
+      jabatan: p.jabatan,
+      shift: idx % 3 === 0 ? "Shift Pagi" : idx % 3 === 1 ? "Shift Siang" : "Shift Malam",
+      jamMasuk: isCuti || isNonaktif ? "-" : `07:${String(30 + (idx % 28)).padStart(2, "0")} WITA`,
+      status: isCuti ? "Cuti" : isNonaktif ? "Izin" : "Hadir"
+    };
+  });
+
+  const jadwal80 = pegawai80.map((p, idx) => ({
+    nama: p.nama,
+    profesi: p.jabatan,
+    hari: idx % 7 === 0 ? "Senin - Jumat" : "Senin - Sabtu",
+    jam: p.shift || "08:00 - 15:00 WITA",
+    unit: p.penugasan
+  }));
+
+  return {
+    pegawai: pegawai80,
+    kehadiran: kehadiran80,
+    cuti: [
+      { id: 1, nama: pegawai80[2].nama, jenis: "Cuti Tahunan", durasi: 3, alasan: "Acara keluarga di luar kota", status: "Menunggu" },
+      { id: 2, nama: pegawai80[15].nama, jenis: "Cuti Sakit", durasi: 2, alasan: "Pemulihan kesehatan sesuai surat dokter", status: "Disetujui" },
+      { id: 3, nama: pegawai80[31].nama, jenis: "Keperluan Keluarga", durasi: 2, alasan: "Keperluan keluarga mendesak", status: "Menunggu" }
+    ],
+    jadwal: jadwal80,
+    riwayat: [
+      { periode: "2025 - Sekarang", nama: "Odi Kase", jabatanLama: "Staf Administrasi", jabatanBaru: "Admin HRD", catatan: "Pengelolaan data 80 pegawai & sistem SIMPEG" },
+      { periode: "2024 - Sekarang", nama: "dr. Maria Natalia", jabatanLama: "Dokter Internship", jabatanBaru: "Dokter Umum", catatan: "Penugasan pelayanan medis utama" },
+      { periode: "2024 - Sekarang", nama: pegawai80[5].nama, jabatanLama: "Perawat Pelaksana", jabatanBaru: "Apoteker", catatan: "Koordinasi logistik obat & farmasi klinik" }
+    ],
+    pengumuman: [
+      {
+        judul: "Data 80 Pegawai Klinik Indonesia Sehat Aktif",
+        isi: "Seluruh 80 data pegawai (PGW-001 s.d. PGW-080) beserta biodata lengkap, foto profil, kehadiran, jadwal shift, dan penggajian telah dimuat ke dalam sistem.",
+        tanggal: "30 Nov 2026"
+      },
+      {
+        judul: "Ketertiban Absensi & Pengajuan Cuti",
+        isi: "Pengajuan cuti harap diajukan minimal 2 hari sebelum tanggal pelaksanaan agar pengaturan shift tetap berjalan lancar.",
+        tanggal: "28 Nov 2026"
+      }
+    ]
+  };
+}
+
+let appData = loadAppData();
+
+function loadAppData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.DATA);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed.pegawai) && parsed.pegawai.length >= 80) {
+        return parsed;
+      }
     }
-  ],
-  jadwal: [
-    { id: 1, hari: "Senin", pegawaiId: 1, shift: "Pagi (07.00 - 14.00)", area: "Poli Umum" },
-    { id: 2, hari: "Senin", pegawaiId: 2, shift: "Pagi (07.00 - 14.00)", area: "IGD & Rawat Jalan" }
-  ],
-  riwayat: [
-    { id: 1, pegawaiId: 1, jabatan: "Dokter Pelaksana", unit: "Poli Umum & IGD", tahun: "2023 - Sekarang" },
-    { id: 2, pegawaiId: 2, jabatan: "Perawat Klinis II", unit: "Poli Umum & IGD", tahun: "2022 - Sekarang" }
-  ],
-  pengumuman: [
-    {
-      id: 1,
-      judul: "Update Jadwal Shift Akhir Tahun",
-      kategori: "Jadwal",
-      isi: "Mohon seluruh tenaga medis dan staf memeriksa pembagian shift pada menu Jadwal Kerja.",
-      tanggal: "28 Nov 2026"
-    },
-    {
-      id: 2,
-      judul: "Kelengkapan Dokumen STR / SIP",
-      kategori: "Penting",
-      isi: "Pastikan nomor STR/SIP pada Data Pegawai selalu diperbarui sebelum masa berlaku berakhir.",
-      tanggal: "25 Nov 2026"
-    }
-  ]
-};
+  } catch (err) {
+    console.warn("Gagal membaca data tersimpan:", err);
+  }
+  const initial = createInitialData();
+  saveAppData(initial);
+  return initial;
+}
 
-let state = JSON.parse(localStorage.getItem(DB_KEY)) || structuredClone(defaultState);
-
-/* --- LOGIKA AUTENTIKASI (LOGIN & LOGOUT) --- */
-const loginScreen = document.getElementById("loginScreen");
-const appShell = document.getElementById("appShell");
-const formLogin = document.getElementById("formLogin");
-const loginError = document.getElementById("loginError");
-const userBadge = document.getElementById("userBadge");
-
-function cekSesiLogin() {
-  const savedUser = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY));
-  if (savedUser) {
-    loginScreen.classList.add("hidden");
-    appShell.classList.remove("hidden");
-    userBadge.textContent = `${savedUser.nama} (${savedUser.role})`;
-    renderAll();
-  } else {
-    appShell.classList.add("hidden");
-    loginScreen.classList.remove("hidden");
+function saveAppData(data = appData) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(data));
+  } catch (err) {
+    console.warn("Gagal menyimpan data:", err);
   }
 }
 
-document.getElementById("btnIsiDemoLogin").addEventListener("click", () => {
-  document.getElementById("loginUsername").value = "admin";
-  document.getElementById("loginPassword").value = "password_admin";
-  loginError.classList.add("hidden");
-});
-
-formLogin.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const uname = document.getElementById("loginUsername").value.trim().toLowerCase();
-  const pass = document.getElementById("loginPassword").value;
-
-  const found = USERS_DB.find((u) => u.username === uname && u.password === pass);
-  if (!found) {
-    loginError.classList.remove("hidden");
-    return;
-  }
-
-  loginError.classList.add("hidden");
-  sessionStorage.setItem(
-    AUTH_SESSION_KEY,
-    JSON.stringify({ username: found.username, nama: found.nama, role: found.role })
-  );
-  formLogin.reset();
-  cekSesiLogin();
-});
-
-document.getElementById("btnLogout").addEventListener("click", () => {
-  if (!confirm("Yakin ingin keluar dari sistem SIMPEG?")) return;
-  sessionStorage.removeItem(AUTH_SESSION_KEY);
-  cekSesiLogin();
-});
-
-/* --- LOGIKA UTAMA APLIKASI --- */
-const pageMeta = {
-  dashboard: ["Dashboard", "Ringkasan Operasional Klinik Indonesia Sehat"],
-  pegawai: ["Data Pegawai", "Registrasi, Daftar Pegawai & Cetak Dokumen"],
-  kehadiran: ["Rekap Kehadiran", "Pencatatan Absensi Harian Pegawai"],
-  cuti: ["Pengajuan Cuti", "Manajemen & Persetujuan Cuti Pegawai"],
-  penggajian: ["Penggajian", "Perhitungan & Rekap Gaji Bulanan"],
-  jadwal: ["Jadwal Kerja", "Pengaturan Shift Tenaga Medis & Staf"],
-  riwayat: ["Riwayat Jabatan", "Catatan Jabatan & Mutasi Unit"],
-  pengumuman: ["Pengumuman", "Informasi Internal Klinik Indonesia Sehat"],
-  profil: ["Profil Pembuat", "Informasi Pengembang Sistem"]
-};
-
-function saveState() {
-  localStorage.setItem(DB_KEY, JSON.stringify(state));
+function formatRupiah(angka) {
+  return "Rp " + Number(angka || 0).toLocaleString("id-ID");
 }
 
-function formatTanggalCetak() {
-  return new Date().toLocaleString("id-ID", {
-    weekday: "long",
+function getFormattedPrintDate() {
+  const now = new Date();
+  const tanggal = now.toLocaleDateString("id-ID", {
     day: "2-digit",
     month: "long",
-    year: "numeric",
+    year: "numeric"
+  });
+  const jam = now.toLocaleTimeString("id-ID", {
     hour: "2-digit",
     minute: "2-digit"
   });
+  return `${tanggal} • ${jam}`;
 }
 
-function rupiah(n) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0
-  }).format(Number(n) || 0);
-}
-
-function namaPegawai(id) {
-  const p = state.pegawai.find((x) => x.id === Number(id));
-  return p ? p.nama : "Pegawai";
-}
-
-function unitPegawai(id) {
-  const p = state.pegawai.find((x) => x.id === Number(id));
-  return p ? p.unit : "-";
-}
-
-function profesiPegawai(id) {
-  const p = state.pegawai.find((x) => x.id === Number(id));
-  return p ? p.profesi : "-";
-}
-
-function isiSelectPegawai() {
-  const selects = ["kPegawaiId", "cPegawaiId", "jPegawaiId", "rPegawaiId"];
-  selects.forEach((selId) => {
-    const el = document.getElementById(selId);
-    if (!el) return;
-    const prev = el.value;
-    el.innerHTML = state.pegawai
-      .map((p) => `<option value="${p.id}">${p.nama} (${p.profesi})</option>`)
-      .join("");
-    if (prev) el.value = prev;
+function getSignatureDateOnly() {
+  const now = new Date();
+  const tanggal = now.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
   });
+  return `Kupang, ${tanggal}`;
 }
 
-function renderAll() {
-  isiSelectPegawai();
-  renderDashboard();
-  renderPegawai();
-  renderKehadiran();
-  renderCuti();
-  renderPenggajian();
-  renderJadwal();
-  renderRiwayat();
-  renderPengumuman();
-  renderProfil();
+function updatePrintHeaders(docLabel) {
+  const fullDate = getFormattedPrintDate();
+  const sigDate = getSignatureDateOnly();
+  const docTitleEl = document.getElementById("printDocTitle");
+  const tglEl = document.getElementById("printTanggalWaktu");
+  const bioTglEl = document.getElementById("printBiodataTanggal");
+  const ttdKotaEl = document.getElementById("ttdKotaTanggal");
+  const ttdModalEl = document.getElementById("ttdModalTanggal");
+
+  if (docTitleEl) docTitleEl.textContent = docLabel;
+  if (tglEl) tglEl.textContent = fullDate;
+  if (bioTglEl) bioTglEl.textContent = fullDate;
+  if (ttdKotaEl) ttdKotaEl.textContent = sigDate;
+  if (ttdModalEl) ttdModalEl.textContent = sigDate;
 }
 
-const sidebar = document.getElementById("sidebar");
-document.getElementById("btnToggleSidebar").addEventListener("click", () => {
-  sidebar.classList.toggle("open");
-});
-
-document.querySelectorAll(".nav-item").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const page = btn.dataset.page;
-    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-
-    document.querySelectorAll(".page").forEach((sec) => sec.classList.remove("active"));
-    document.getElementById(`page-${page}`).classList.add("active");
-
-    const [title, sub] = pageMeta[page] || ["SIMPEG", ""];
-    document.getElementById("pageTitle").textContent = title;
-    document.getElementById("pageSubtitle").textContent = sub;
-    sidebar.classList.remove("open");
-  });
-});
-
-function renderDashboard() {
-  document.getElementById("dashTotalPegawai").textContent = state.pegawai.length;
-  const hadirCount = state.kehadiran.filter((k) => k.status === "Hadir").length;
-  document.getElementById("dashHadir").textContent = hadirCount;
-  const cutiCount = state.pegawai.filter((p) => p.status === "Cuti").length;
-  document.getElementById("dashCuti").textContent = cutiCount;
-
-  const pot = Number(state.potonganGaji) || 0;
-  const totalGaji = state.pegawai.reduce(
-    (sum, p) => sum + Math.max(0, (Number(p.gajiPokok) || 0) + (Number(p.tunjangan) || 0) - pot),
-    0
-  );
-  document.getElementById("dashGaji").textContent = rupiah(totalGaji);
-
-  const mapProfesi = {};
-  state.pegawai.forEach((p) => {
-    mapProfesi[p.profesi] = (mapProfesi[p.profesi] || 0) + 1;
-  });
-
-  document.getElementById("dashProfesiList").innerHTML =
-    Object.entries(mapProfesi)
-      .map(
-        ([prof, jml]) =>
-          `<div class="summary-row"><strong>${prof}</strong>: ${jml} orang</div>`
-      )
-      .join("") || `<p class="hint">Belum ada data pegawai.</p>`;
-
-  document.getElementById("dashPengumumanList").innerHTML =
-    state.pengumuman
-      .slice(0, 3)
-      .map(
-        (m) => `
-      <div class="announce-box">
-        <strong>[${m.kategori}] ${m.judul}</strong>
-        <p>${m.isi}</p>
-        <small>${m.tanggal}</small>
-      </div>`
-      )
-      .join("") || `<p class="hint">Belum ada pengumuman.</p>`;
+function cetakHalamanResmi() {
+  document.body.classList.remove("printing-biodata");
+  const aktifLabel = document.getElementById("pageTitle")?.textContent || "Laporan SIMPEG";
+  updatePrintHeaders(aktifLabel);
+  window.print();
 }
 
-const formPegawai = document.getElementById("formPegawai");
-const cariPegawai = document.getElementById("cariPegawai");
-const filterProfesiPegawai = document.getElementById("filterProfesiPegawai");
-
-function getFilteredPegawai() {
-  const q = cariPegawai.value.trim().toLowerCase();
-  const prof = filterProfesiPegawai.value;
-  return state.pegawai.filter((p) => {
-    const matchQ =
-      p.nama.toLowerCase().includes(q) ||
-      p.noStr.toLowerCase().includes(q) ||
-      p.unit.toLowerCase().includes(q);
-    const matchP = prof === "ALL" || p.profesi === prof;
-    return matchQ && matchP;
-  });
-}
-
-function renderPegawai() {
-  const list = getFilteredPegawai();
-  const tbody = document.getElementById("tabelPegawaiBody");
-  tbody.innerHTML = "";
-
-  list.forEach((p) => {
-    const badgeClass =
-      p.status === "Cuti" ? "badge-warn" : p.status === "Non-Aktif" ? "badge-bad" : "badge-ok";
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><strong>${p.noStr}</strong></td>
-      <td>${p.nama}</td>
-      <td>${p.profesi}</td>
-      <td>${p.unit}</td>
-      <td>${p.shift}</td>
-      <td>${p.hp}</td>
-      <td><span class="badge ${badgeClass}">${p.status}</span></td>
-      <td class="no-print">
-        <button class="btn-sm btn-print-row" onclick="cetakFormPegawaiById(${p.id})">Cetak Form</button>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-function isiFormPegawai(p) {
-  document.getElementById("pNoStr").value = p.noStr || "";
-  document.getElementById("pNama").value = p.nama || "";
-  document.getElementById("pProfesi").value = p.profesi || "";
-  document.getElementById("pUnit").value = p.unit || "";
-  document.getElementById("pShift").value = p.shift || "Pagi (07.00 - 14.00)";
-  document.getElementById("pStatus").value = p.status || "Aktif";
-  document.getElementById("pGajiPokok").value = p.gajiPokok ?? 3500000;
-  document.getElementById("pTunjangan").value = p.tunjangan ?? 1000000;
-  document.getElementById("pHp").value = p.hp || "";
-  document.getElementById("pTglMasuk").value = p.tglMasuk || "";
-}
-
-formPegawai.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const payload = {
-    noStr: document.getElementById("pNoStr").value.trim(),
-    nama: document.getElementById("pNama").value.trim(),
-    profesi: document.getElementById("pProfesi").value,
-    unit: document.getElementById("pUnit").value,
-    shift: document.getElementById("pShift").value,
-    status: document.getElementById("pStatus").value,
-    gajiPokok: Number(document.getElementById("pGajiPokok").value) || 0,
-    tunjangan: Number(document.getElementById("pTunjangan").value) || 0,
-    hp: document.getElementById("pHp").value.trim(),
-    tglMasuk: document.getElementById("pTglMasuk").value
-  };
-
-  state.pegawai.push({ id: Date.now(), ...payload });
-  saveState();
-  formPegawai.reset();
-  renderAll();
-});
-
-cariPegawai.addEventListener("input", renderPegawai);
-filterProfesiPegawai.addEventListener("change", renderPegawai);
-
-function jalankanCetak(modeClass = "") {
-  const tglCetak = formatTanggalCetak();
-  const aktifBtn = document.querySelector(".nav-item.active");
-  const namaMenu = aktifBtn ? aktifBtn.textContent.trim() : "Laporan";
-
-  document.getElementById("printGlobalJudul").textContent =
-    `REKAP ${namaMenu.toUpperCase()} — KLINIK INDONESIA SEHAT`;
-  document.getElementById("metaCetakGlobal").textContent = `Tanggal Cetak: ${tglCetak}`;
-
-  if (modeClass) document.body.classList.add(modeClass);
+function cetakBiodataUtuh() {
+  const namaPegawai = document.getElementById("bioFieldNama")?.textContent || "Pegawai";
+  updatePrintHeaders(`Biodata Utuh — ${namaPegawai}`);
+  document.body.classList.add("printing-biodata");
   window.print();
   setTimeout(() => {
-    if (modeClass) document.body.classList.remove(modeClass);
-  }, 250);
+    document.body.classList.remove("printing-biodata");
+  }, 300);
 }
 
-function cetakFormRegistrasi() {
-  const tglCetak = formatTanggalCetak();
-  const namaVal = document.getElementById("pNama").value.trim() || "________________________";
-  document.getElementById("sigNamaReg").textContent = `( ${namaVal} )`;
-  document.getElementById("metaCetakReg").textContent = `Tanggal Cetak: ${tglCetak}`;
-  jalankanCetak("print-reg");
+// LOGIN & SESSION
+function fillDemoAccount(username, password) {
+  document.getElementById("loginUsername").value = username;
+  document.getElementById("loginPassword").value = password;
+  document.getElementById("loginError").textContent = "";
 }
 
-function cetakFormPegawaiById(id) {
-  const p = state.pegawai.find((x) => x.id === id);
-  if (!p) return;
-  isiFormPegawai(p);
-  cetakFormRegistrasi();
-}
-
-function cetakDaftarPegawai() {
-  const tglCetak = formatTanggalCetak();
-  const list = getFilteredPegawai();
-  document.getElementById("metaCetakDaftar").textContent =
-    `Total: ${list.length} pegawai | Tanggal Cetak: ${tglCetak}`;
-  jalankanCetak("print-daftar");
-}
-
-document.getElementById("btnCetakFormReg").addEventListener("click", cetakFormRegistrasi);
-document.getElementById("btnCetakDaftarPegawai").addEventListener("click", cetakDaftarPegawai);
-document.getElementById("btnCetakHalaman").addEventListener("click", () => jalankanCetak(""));
-
-document.getElementById("btnExportCsvPegawai").addEventListener("click", () => {
-  const list = getFilteredPegawai();
-  const header = ["No STR/ID", "Nama", "Profesi", "Unit", "Shift", "Status", "Gaji Pokok", "Tunjangan", "HP"];
-  const rows = list.map((p) => [
-    `"${p.noStr}"`, `"${p.nama}"`, `"${p.profesi}"`, `"${p.unit}"`,
-    `"${p.shift}"`, `"${p.status}"`, p.gajiPokok, p.tunjangan, `"${p.hp}"`
-  ]);
-  const csv = "data:text/csv;charset=utf-8," + [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
-  const a = document.createElement("a");
-  a.href = encodeURI(csv);
-  a.download = "daftar_pegawai_klinik_indonesia_sehat.csv";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-});
-
-document.getElementById("kTanggal").valueAsDate = new Date();
-
-document.getElementById("formKehadiran").addEventListener("submit", (e) => {
+document.getElementById("loginForm").addEventListener("submit", function (e) {
   e.preventDefault();
-  state.kehadiran.unshift({
-    id: Date.now(),
-    tanggal: document.getElementById("kTanggal").value,
-    pegawaiId: Number(document.getElementById("kPegawaiId").value),
-    status: document.getElementById("kStatus").value,
-    catatan: document.getElementById("kKet").value.trim()
-  });
-  saveState();
-  renderAll();
-  document.getElementById("kKet").value = "";
+  const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value.trim();
+
+  const user = USERS_DB.find((u) => u.username === username && u.password === password);
+  if (!user) {
+    document.getElementById("loginError").textContent = "Username atau password salah. Gunakan akun demo di bawah.";
+    return;
+  }
+
+  sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
+  showApp(user);
 });
 
-function renderKehadiran() {
-  const tbody = document.getElementById("tabelKehadiranBody");
-  tbody.innerHTML = state.kehadiran
+function logoutUser() {
+  sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("loginForm").reset();
+}
+
+function showApp(user) {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  document.getElementById("currentUserBadge").textContent = `${user.name} (${user.role})`;
+  renderAll();
+}
+
+function checkSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+    if (raw) {
+      showApp(JSON.parse(raw));
+      return;
+    }
+  } catch (err) {
+    console.warn(err);
+  }
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("appShell").classList.add("hidden");
+}
+
+// NAVIGASI MENU & SIDEBAR MOBILE
+const PAGE_META = {
+  dashboard: { title: "Dashboard", subtitle: "Klinik Indonesia Sehat • Sistem Informasi Kepegawaian" },
+  pegawai: { title: "Data Pegawai", subtitle: "Kelola biodata 80 pegawai, foto profil, dan status" },
+  kehadiran: { title: "Rekap Kehadiran", subtitle: "Pantau kehadiran harian seluruh pegawai klinik" },
+  cuti: { title: "Pengajuan Cuti", subtitle: "Ajukan dan verifikasi cuti pegawai" },
+  penggajian: { title: "Penggajian", subtitle: "Rincian gaji pokok dan tunjangan seluruh pegawai" },
+  jadwal: { title: "Jadwal Kerja", subtitle: "Pembagian shift kerja unit pelayanan klinik" },
+  riwayat: { title: "Riwayat Jabatan", subtitle: "Catatan jabatan dan penugasan pegawai" },
+  pengumuman: { title: "Pengumuman", subtitle: "Informasi dan pengumuman internal klinik" },
+  profil: { title: "Profil Pembuat", subtitle: "Identitas pengembang sistem informasi kepegawaian" }
+};
+
+document.querySelectorAll(".nav-item").forEach((btn) => {
+  btn.addEventListener("click", function () {
+    const targetPage = this.dataset.page;
+    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+    this.classList.add("active");
+
+    document.querySelectorAll(".page-section").forEach((sec) => sec.classList.remove("active"));
+    document.getElementById(`page-${targetPage}`).classList.add("active");
+
+    const meta = PAGE_META[targetPage] || PAGE_META.dashboard;
+    document.getElementById("pageTitle").textContent = meta.title;
+    document.getElementById("pageSubtitle").textContent = meta.subtitle;
+    updatePrintHeaders(meta.title);
+
+    closeSidebar();
+  });
+});
+
+function openSidebar() {
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("sidebarBackdrop").classList.add("show");
+}
+
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebarBackdrop").classList.remove("show");
+}
+
+document.getElementById("openSidebarBtn").addEventListener("click", openSidebar);
+document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
+document.getElementById("sidebarBackdrop").addEventListener("click", closeSidebar);
+
+// RENDER SEMUA KOMPONEN
+function renderAll() {
+  renderDashboard();
+  renderPegawaiTable();
+  renderKehadiranTable();
+  renderCutiOptions();
+  renderCutiTable();
+  renderPenggajianTable();
+  renderJadwalTable();
+  renderRiwayatTable();
+  renderPengumuman();
+  updatePrintHeaders(document.getElementById("pageTitle")?.textContent || "Dashboard");
+}
+
+function renderDashboard() {
+  const totalPegawai = appData.pegawai.length;
+  const hadirHariIni = appData.kehadiran.filter((k) => k.status === "Hadir").length;
+  const cutiProses = appData.cuti.filter((c) => c.status === "Menunggu").length +
+    appData.pegawai.filter((p) => p.status === "Cuti").length;
+  const totalGaji = appData.pegawai.reduce(
+    (sum, p) => sum + Number(p.gajiPokok || 0) + Number(p.tunjangan || 0),
+    0
+  );
+
+  document.getElementById("statTotalPegawai").textContent = totalPegawai;
+  document.getElementById("statHadirHariIni").textContent = hadirHariIni;
+  document.getElementById("statCutiProses").textContent = cutiProses;
+  document.getElementById("statTotalGaji").textContent = formatRupiah(totalGaji);
+
+  const profesiMap = {};
+  appData.pegawai.forEach((p) => {
+    profesiMap[p.jabatan] = (profesiMap[p.jabatan] || 0) + 1;
+  });
+
+  const profesiList = document.getElementById("profesiSummaryList");
+  profesiList.innerHTML = Object.entries(profesiMap)
+    .map(
+      ([jabatan, jumlah]) => `
+      <div class="summary-item">
+        <span>${jabatan}</span>
+        <strong>${jumlah} orang</strong>
+      </div>
+    `
+    )
+    .join("");
+
+  const dashAnn = document.getElementById("dashboardAnnouncements");
+  dashAnn.innerHTML = appData.pengumuman
+    .slice(0, 2)
+    .map(
+      (item) => `
+      <div class="announcement-item">
+        <h4>${item.judul}</h4>
+        <p>${item.isi}</p>
+        <span class="announcement-date">${item.tanggal}</span>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function getStatusClass(status) {
+  const s = (status || "").toLowerCase();
+  if (s === "aktif" || s === "disetujui" || s === "hadir") return "status-aktif";
+  if (s === "cuti" || s === "menunggu" || s === "izin") return "status-cuti";
+  return "status-nonaktif";
+}
+
+function renderPegawaiTable() {
+  const search = (document.getElementById("searchPegawai")?.value || "").trim().toLowerCase();
+  const filter = document.getElementById("filterStatusPegawai").value;
+  const tbody = document.getElementById("pegawaiTableBody");
+
+  const filtered = appData.pegawai.filter((p) => {
+    const cocokStatus = filter === "Semua" || p.status === filter;
+    const cocokCari =
+      !search ||
+      p.nama.toLowerCase().includes(search) ||
+      p.id.toLowerCase().includes(search) ||
+      p.nip.toLowerCase().includes(search) ||
+      p.jabatan.toLowerCase().includes(search) ||
+      p.penugasan.toLowerCase().includes(search);
+    return cocokStatus && cocokCari;
+  });
+
+  const counterEl = document.getElementById("jumlahTampilPegawai");
+  if (counterEl) counterEl.textContent = filtered.length;
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;">Tidak ada data pegawai sesuai pencarian/filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map((p) => {
+      const realIndex = appData.pegawai.findIndex((item) => item.id === p.id);
+      return `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td>${p.nip}</td>
+          <td><strong>${p.nama}</strong></td>
+          <td>${p.jabatan}</td>
+          <td>${p.penugasan}</td>
+          <td>${p.kehadiran}</td>
+          <td><span class="status-badge ${getStatusClass(p.status)}">${p.status}</span></td>
+          <td class="action-cell no-print">
+            <button type="button" class="btn btn-outline btn-sm" onclick="lihatBiodataPegawai(${realIndex})">View</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="bukaFormPegawai(${realIndex})">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusPegawai(${realIndex})">Hapus</button>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+// MODAL BIODATA UTUH
+function lihatBiodataPegawai(index) {
+  const p = appData.pegawai[index];
+  if (!p) return;
+
+  const totalGaji = Number(p.gajiPokok || 0) + Number(p.tunjangan || 0);
+  const fotoSrc = p.fotoSrc || DEFAULT_FOTO_PROFIL;
+  const fotoNama = p.fotoNama || DEFAULT_FOTO_PROFIL;
+
+  document.getElementById("modalBiodataTitle").textContent = `Biodata Utuh — ${p.nama}`;
+  document.getElementById("bioNamaUtama").textContent = p.nama;
+  document.getElementById("bioKodeSub").textContent = `ID: ${p.id} • NIP/NIK: ${p.nip}`;
+  document.getElementById("bioNamaFileFoto").textContent = `Foto Profil: ${fotoNama}`;
+
+  const imgEl = document.getElementById("bioFotoImg");
+  imgEl.src = fotoSrc;
+  imgEl.onerror = function () {
+    this.onerror = null;
+    this.src = DEFAULT_FOTO_PROFIL;
+  };
+
+  document.getElementById("bioFieldId").textContent = p.id;
+  document.getElementById("bioFieldNip").textContent = p.nip;
+  document.getElementById("bioFieldNama").textContent = p.nama;
+  document.getElementById("bioFieldAlamat").textContent = p.alamat;
+  document.getElementById("bioFieldUnit").textContent = p.unit || "Klinik Indonesia Sehat";
+  document.getElementById("bioFieldJabatan").textContent = p.jabatan;
+  document.getElementById("bioFieldPenugasan").textContent = p.penugasan;
+  document.getElementById("bioFieldKehadiran").textContent = p.kehadiran;
+  document.getElementById("bioFieldGaji").textContent = formatRupiah(totalGaji);
+
+  const badgeEl = document.getElementById("bioFieldStatus");
+  badgeEl.textContent = p.status;
+  badgeEl.className = `status-badge ${getStatusClass(p.status)}`;
+
+  updatePrintHeaders(`Biodata Utuh — ${p.nama}`);
+  document.getElementById("modalBiodata").classList.remove("hidden");
+}
+
+function tutupModalBiodata() {
+  document.body.classList.remove("printing-biodata");
+  document.getElementById("modalBiodata").classList.add("hidden");
+}
+
+// TAMBAH / EDIT / HAPUS PEGAWAI
+let tempUploadedFoto = null;
+
+function bukaFormPegawai(index = null) {
+  tempUploadedFoto = null;
+  document.getElementById("pegawaiForm").reset();
+  document.getElementById("inputFotoFile").value = "";
+
+  if (index !== null && appData.pegawai[index]) {
+    const p = appData.pegawai[index];
+    document.getElementById("formPegawaiTitle").textContent = "Edit Data Pegawai";
+    document.getElementById("pegawaiEditIndex").value = index;
+    document.getElementById("inputIdPegawai").value = p.id;
+    document.getElementById("inputNipPegawai").value = p.nip;
+    document.getElementById("inputNamaPegawai").value = p.nama;
+    document.getElementById("inputAlamatPegawai").value = p.alamat;
+    document.getElementById("inputJabatanPegawai").value = p.jabatan;
+    document.getElementById("inputPenugasanPegawai").value = p.penugasan;
+    document.getElementById("inputGajiPokok").value = p.gajiPokok;
+    document.getElementById("inputTunjangan").value = p.tunjangan;
+    document.getElementById("inputKehadiran").value = p.kehadiran;
+    document.getElementById("inputStatusPegawai").value = p.status;
+    document.getElementById("currentFotoInfo").textContent = `Foto saat ini: ${p.fotoNama || DEFAULT_FOTO_PROFIL}`;
+  } else {
+    const nextNum = String(appData.pegawai.length + 1).padStart(3, "0");
+    document.getElementById("formPegawaiTitle").textContent = "Tambah Data Pegawai";
+    document.getElementById("pegawaiEditIndex").value = "";
+    document.getElementById("inputIdPegawai").value = `PGW-${nextNum}`;
+    document.getElementById("currentFotoInfo").textContent = `Foto default: ${DEFAULT_FOTO_PROFIL}`;
+  }
+
+  document.getElementById("modalFormPegawai").classList.remove("hidden");
+}
+
+function tutupFormPegawai() {
+  document.getElementById("modalFormPegawai").classList.add("hidden");
+}
+
+document.getElementById("inputFotoFile").addEventListener("change", function (e) {
+  const file = e.target.files[0];
+  if (!file) {
+    tempUploadedFoto = null;
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    tempUploadedFoto = {
+      fotoNama: file.name,
+      fotoSrc: ev.target.result
+    };
+    document.getElementById("currentFotoInfo").textContent = `Foto terpilih: ${file.name}`;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("pegawaiForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const editIdxRaw = document.getElementById("pegawaiEditIndex").value;
+  const existing = editIdxRaw !== "" ? appData.pegawai[Number(editIdxRaw)] : null;
+
+  const newRecord = {
+    id: document.getElementById("inputIdPegawai").value.trim(),
+    nip: document.getElementById("inputNipPegawai").value.trim(),
+    nama: document.getElementById("inputNamaPegawai").value.trim(),
+    alamat: document.getElementById("inputAlamatPegawai").value.trim(),
+    unit: existing?.unit || "Klinik Indonesia Sehat",
+    jabatan: document.getElementById("inputJabatanPegawai").value,
+    penugasan: document.getElementById("inputPenugasanPegawai").value.trim(),
+    kehadiran: document.getElementById("inputKehadiran").value.trim() || "98%",
+    gajiPokok: Number(document.getElementById("inputGajiPokok").value || 0),
+    tunjangan: Number(document.getElementById("inputTunjangan").value || 0),
+    status: document.getElementById("inputStatusPegawai").value,
+    shift: existing?.shift || "08:00 - 15:00 WITA",
+    fotoNama: tempUploadedFoto ? tempUploadedFoto.fotoNama : existing?.fotoNama || DEFAULT_FOTO_PROFIL,
+    fotoSrc: tempUploadedFoto ? tempUploadedFoto.fotoSrc : existing?.fotoSrc || DEFAULT_FOTO_PROFIL
+  };
+
+  if (editIdxRaw !== "") {
+    appData.pegawai[Number(editIdxRaw)] = newRecord;
+  } else {
+    appData.pegawai.push(newRecord);
+  }
+
+  saveAppData();
+  renderAll();
+  tutupFormPegawai();
+});
+
+function hapusPegawai(index) {
+  const target = appData.pegawai[index];
+  if (!target) return;
+  if (confirm(`Hapus data pegawai "${target.nama}"?`)) {
+    appData.pegawai.splice(index, 1);
+    saveAppData();
+    renderAll();
+  }
+}
+
+function exportPegawaiCSV() {
+  const headers = ["ID", "NIP/NIK", "Nama Lengkap", "Alamat", "Jabatan", "Penugasan", "Kehadiran", "Gaji Total", "Status"];
+  const rows = appData.pegawai.map((p) => [
+    p.id,
+    p.nip,
+    p.nama,
+    p.alamat,
+    p.jabatan,
+    p.penugasan,
+    p.kehadiran,
+    Number(p.gajiPokok || 0) + Number(p.tunjangan || 0),
+    p.status
+  ]);
+
+  const csvContent =
+    "data:text/csv;charset=utf-8," +
+    [headers, ...rows].map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+
+  const link = document.createElement("a");
+  link.setAttribute("href", encodeURI(csvContent));
+  link.setAttribute("download", "data_80_pegawai_klinik_indonesia_sehat.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// KEHADIRAN, CUTI, PENGGAJIAN, JADWAL, RIWAYAT, PENGUMUMAN
+function renderKehadiranTable() {
+  document.getElementById("kehadiranTableBody").innerHTML = appData.kehadiran
     .map(
       (k) => `
-    <tr>
-      <td>${k.tanggal}</td>
-      <td>${namaPegawai(k.pegawaiId)}</td>
-      <td>${unitPegawai(k.pegawaiId)}</td>
-      <td><span class="badge ${k.status === "Hadir" ? "badge-ok" : "badge-warn"}">${k.status}</span></td>
-      <td>${k.catatan || "-"}</td>
-    </tr>`
+      <tr>
+        <td>${k.tanggal}</td>
+        <td><strong>${k.nama}</strong></td>
+        <td>${k.jabatan}</td>
+        <td>${k.shift}</td>
+        <td>${k.jamMasuk}</td>
+        <td><span class="status-badge ${getStatusClass(k.status)}">${k.status}</span></td>
+      </tr>
+    `
     )
     .join("");
 }
 
-document.getElementById("formCuti").addEventListener("submit", (e) => {
+function tambahAbsensiCepat() {
+  const firstPegawai = appData.pegawai[0];
+  if (!firstPegawai) return;
+  const now = new Date();
+  const jam = now.toTimeString().slice(0, 5) + " WITA";
+  appData.kehadiran.unshift({
+    tanggal: now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }),
+    nama: firstPegawai.nama,
+    jabatan: firstPegawai.jabatan,
+    shift: "Shift Pagi",
+    jamMasuk: jam,
+    status: "Hadir"
+  });
+  saveAppData();
+  renderDashboard();
+  renderKehadiranTable();
+}
+
+function renderCutiOptions() {
+  const select = document.getElementById("cutiPegawai");
+  select.innerHTML = appData.pegawai.map((p) => `<option value="${p.nama}">${p.id} - ${p.nama} (${p.jabatan})</option>`).join("");
+}
+
+document.getElementById("cutiForm").addEventListener("submit", function (e) {
   e.preventDefault();
-  state.cuti.unshift({
+  appData.cuti.unshift({
     id: Date.now(),
-    pegawaiId: Number(document.getElementById("cPegawaiId").value),
-    jenis: document.getElementById("cJenis").value,
-    mulai: document.getElementById("cMulai").value,
-    selesai: document.getElementById("cSelesai").value,
-    alasan: document.getElementById("cAlasan").value.trim(),
+    nama: document.getElementById("cutiPegawai").value,
+    jenis: document.getElementById("cutiJenis").value,
+    durasi: Number(document.getElementById("cutiDurasi").value || 1),
+    alasan: document.getElementById("cutiAlasan").value.trim(),
     status: "Menunggu"
   });
-  saveState();
-  renderAll();
-  e.target.reset();
+  saveAppData();
+  this.reset();
+  renderDashboard();
+  renderCutiTable();
 });
 
-function setStatusCuti(id, keputusan) {
-  const c = state.cuti.find((x) => x.id === id);
-  if (!c) return;
-  c.status = keputusan;
-
-  const p = state.pegawai.find((x) => x.id === c.pegawaiId);
-  if (p) {
-    p.status = keputusan === "Disetujui" ? "Cuti" : "Aktif";
-  }
-  saveState();
-  renderAll();
+function ubahStatusCuti(id, statusBaru) {
+  const item = appData.cuti.find((c) => c.id === id);
+  if (!item) return;
+  item.status = statusBaru;
+  saveAppData();
+  renderDashboard();
+  renderCutiTable();
 }
 
-function renderCuti() {
-  const tbody = document.getElementById("tabelCutiBody");
-  tbody.innerHTML = state.cuti
-    .map((c) => {
-      const cls = c.status === "Disetujui" ? "badge-ok" : c.status === "Ditolak" ? "badge-bad" : "badge-warn";
-      return `
+function renderCutiTable() {
+  document.getElementById("cutiTableBody").innerHTML = appData.cuti
+    .map(
+      (c) => `
       <tr>
-        <td>${namaPegawai(c.pegawaiId)}</td>
-        <td>${c.jenis}</td>
-        <td>${c.mulai} s/d ${c.selesai}</td>
-        <td>${c.alasan}</td>
-        <td><span class="badge ${cls}">${c.status}</span></td>
-        <td class="no-print">
-          <button class="btn-sm btn-ok" onclick="setStatusCuti(${c.id}, 'Disetujui')">Setujui</button>
-          <button class="btn-sm btn-rej" onclick="setStatusCuti(${c.id}, 'Ditolak')">Tolak</button>
+        <td>
+          <strong>${c.nama}</strong><br />
+          <small style="color:#64748b;">${c.alasan}</small>
         </td>
-      </tr>`;
-    })
+        <td>${c.jenis} (${c.durasi} hari)</td>
+        <td><span class="status-badge ${getStatusClass(c.status)}">${c.status}</span></td>
+        <td class="action-cell no-print">
+          <button type="button" class="btn btn-primary btn-sm" onclick="ubahStatusCuti(${c.id}, 'Disetujui')">Setujui</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="ubahStatusCuti(${c.id}, 'Ditolak')">Tolak</button>
+        </td>
+      </tr>
+    `
+    )
     .join("");
 }
 
-document.getElementById("gPotonganDefault").value = state.potonganGaji ?? 150000;
-
-document.getElementById("btnHitungUlangGaji").addEventListener("click", () => {
-  state.potonganGaji = Number(document.getElementById("gPotonganDefault").value) || 0;
-  saveState();
-  renderAll();
-});
-
-document.getElementById("btnCetakGaji").addEventListener("click", () => jalankanCetak(""));
-
-function renderPenggajian() {
-  const pot = Number(state.potonganGaji) || 0;
-  const tbody = document.getElementById("tabelGajiBody");
-  tbody.innerHTML = state.pegawai
+function renderPenggajianTable() {
+  document.getElementById("penggajianTableBody").innerHTML = appData.pegawai
     .map((p) => {
-      const pokok = Number(p.gajiPokok) || 0;
-      const tunj = Number(p.tunjangan) || 0;
-      const bersih = Math.max(0, pokok + tunj - pot);
+      const pokok = Number(p.gajiPokok || 0);
+      const tunjangan = Number(p.tunjangan || 0);
       return `
-      <tr>
-        <td>${p.nama}</td>
-        <td>${p.profesi}</td>
-        <td>${rupiah(pokok)}</td>
-        <td>${rupiah(tunj)}</td>
-        <td>${rupiah(pot)}</td>
-        <td><strong>${rupiah(bersih)}</strong></td>
-      </tr>`;
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td>${p.nama}</td>
+          <td>${p.jabatan}</td>
+          <td>${formatRupiah(pokok)}</td>
+          <td>${formatRupiah(tunjangan)}</td>
+          <td><strong>${formatRupiah(pokok + tunjangan)}</strong></td>
+        </tr>
+      `;
     })
     .join("");
 }
 
-document.getElementById("formJadwal").addEventListener("submit", (e) => {
-  e.preventDefault();
-  state.jadwal.push({
-    id: Date.now(),
-    hari: document.getElementById("jHari").value,
-    pegawaiId: Number(document.getElementById("jPegawaiId").value),
-    shift: document.getElementById("jShift").value,
-    area: document.getElementById("jArea").value.trim()
-  });
-  saveState();
-  renderAll();
-  document.getElementById("jArea").value = "";
-});
-
-function renderJadwal() {
-  document.getElementById("tabelJadwalBody").innerHTML = state.jadwal
+function renderJadwalTable() {
+  document.getElementById("jadwalTableBody").innerHTML = appData.jadwal
     .map(
       (j) => `
-    <tr>
-      <td>${j.hari}</td>
-      <td>${namaPegawai(j.pegawaiId)}</td>
-      <td>${profesiPegawai(j.pegawaiId)}</td>
-      <td>${j.shift}</td>
-      <td>${j.area}</td>
-    </tr>`
+      <tr>
+        <td><strong>${j.nama}</strong></td>
+        <td>${j.profesi}</td>
+        <td>${j.hari}</td>
+        <td>${j.jam}</td>
+        <td>${j.unit}</td>
+      </tr>
+    `
     )
     .join("");
 }
 
-document.getElementById("formRiwayat").addEventListener("submit", (e) => {
-  e.preventDefault();
-  state.riwayat.unshift({
-    id: Date.now(),
-    pegawaiId: Number(document.getElementById("rPegawaiId").value),
-    jabatan: document.getElementById("rJabatan").value.trim(),
-    unit: document.getElementById("rUnit").value.trim(),
-    tahun: document.getElementById("rTahun").value.trim()
-  });
-  saveState();
-  renderAll();
-  e.target.reset();
-});
-
-function renderRiwayat() {
-  document.getElementById("tabelRiwayatBody").innerHTML = state.riwayat
+function renderRiwayatTable() {
+  document.getElementById("riwayatTableBody").innerHTML = appData.riwayat
     .map(
       (r) => `
-    <tr>
-      <td>${namaPegawai(r.pegawaiId)}</td>
-      <td>${r.jabatan}</td>
-      <td>${r.unit}</td>
-      <td>${r.tahun}</td>
-    </tr>`
+      <tr>
+        <td>${r.periode}</td>
+        <td><strong>${r.nama}</strong></td>
+        <td>${r.jabatanLama}</td>
+        <td>${r.jabatanBaru}</td>
+        <td>${r.catatan}</td>
+      </tr>
+    `
     )
     .join("");
 }
 
-document.getElementById("formPengumuman").addEventListener("submit", (e) => {
+document.getElementById("pengumumanForm").addEventListener("submit", function (e) {
   e.preventDefault();
-  state.pengumuman.unshift({
-    id: Date.now(),
-    judul: document.getElementById("mJudul").value.trim(),
-    kategori: document.getElementById("mKategori").value,
-    isi: document.getElementById("mIsi").value.trim(),
+  appData.pengumuman.unshift({
+    judul: document.getElementById("pengumumanJudul").value.trim(),
+    isi: document.getElementById("pengumumanIsi").value.trim(),
     tanggal: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
   });
-  saveState();
-  renderAll();
-  e.target.reset();
+  saveAppData();
+  this.reset();
+  renderDashboard();
+  renderPengumuman();
 });
 
 function renderPengumuman() {
-  document.getElementById("daftarPengumumanFull").innerHTML = state.pengumuman
+  document.getElementById("pengumumanListAll").innerHTML = appData.pengumuman
     .map(
-      (m) => `
-    <div class="announce-box">
-      <span class="badge">${m.kategori}</span>
-      <strong style="margin-left:0.35rem">${m.judul}</strong>
-      <p style="margin-top:0.3rem">${m.isi}</p>
-      <small>Dipublikasikan: ${m.tanggal}</small>
-    </div>`
+      (item) => `
+      <div class="announcement-item">
+        <h4>${item.judul}</h4>
+        <p>${item.isi}</p>
+        <span class="announcement-date">${item.tanggal}</span>
+      </div>
+    `
     )
     .join("");
 }
 
-function renderProfil() {
-  document.getElementById("profNama").textContent = profilPembuat.nama;
-  document.getElementById("profRole").textContent = profilPembuat.role;
-  document.getElementById("profKampus").textContent = profilPembuat.kampus;
-  document.getElementById("profLokasi").textContent = profilPembuat.lokasi;
+function resetDemoData() {
+  if (confirm("Kembalikan seluruh data ke 80 data pegawai awal demo?")) {
+    appData = createInitialData();
+    saveAppData(appData);
+    renderAll();
+  }
 }
 
-document.getElementById("btnResetSemua").addEventListener("click", () => {
-  if (!confirm("Kembalikan seluruh data SIMPEG ke data awal demo?")) return;
-  state = structuredClone(defaultState);
-  saveState();
-  renderAll();
+window.addEventListener("click", function (e) {
+  if (e.target.id === "modalBiodata") tutupModalBiodata();
+  if (e.target.id === "modalFormPegawai") tutupFormPegawai();
 });
 
-// Jalankan pengecekan sesi saat halaman dimuat
-cekSesiLogin();
+checkSession();

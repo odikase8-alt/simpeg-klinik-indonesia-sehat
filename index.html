@@ -7,49 +7,62 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- HALAMAN LOGIN -->
-  <div id="loginScreen" class="login-wrapper">
+  <!-- LAYAR LOGIN -->
+  <section id="loginScreen" class="login-wrapper">
     <div class="login-card">
-      <div class="login-header">
-        <div class="login-logo">KS</div>
-        <h2>KLINIK INDONESIA SEHAT</h2>
-        <p>Sistem Informasi Kepegawaian (SIMPEG)</p>
+      <div class="login-brand">
+        <div class="brand-badge">KS</div>
+        <div>
+          <h1>KLINIK INDONESIA SEHAT</h1>
+          <p>Sistem Informasi Kepegawaian (SIMPEG Terpadu)</p>
+        </div>
       </div>
 
-      <form id="formLogin" class="login-form">
-        <div class="field">
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
           <label for="loginUsername">Username</label>
-          <input type="text" id="loginUsername" placeholder="Masukkan username" autocomplete="username" required />
+          <input type="text" id="loginUsername" placeholder="Contoh: admin, pimpinan, staf" required />
         </div>
-        <div class="field">
+
+        <div class="form-group">
           <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password" required />
+          <input type="password" id="loginPassword" placeholder="Masukkan password" required />
         </div>
-        <p id="loginError" class="login-error hidden">Username atau password salah!</p>
-        <button type="submit" class="btn-primary btn-full">Masuk ke Sistem</button>
+
+        <p id="loginError" class="login-error"></p>
+
+        <button type="submit" class="btn btn-primary btn-block">Masuk ke Sistem</button>
       </form>
 
-      <div class="login-demo-box">
-        <p><strong>Akun Demo Pengujian:</strong></p>
-        <small>Admin: <code>admin</code> / <code>password_admin</code></small><br />
-        <small>Pimpinan: <code>pimpinan</code> / <code>password_pimpinan</code></small>
-        <button type="button" id="btnIsiDemoLogin" class="btn-secondary btn-full" style="margin-top: 0.6rem;">
-          Isi Otomatis Akun Admin
-        </button>
+      <div class="demo-accounts">
+        <p class="demo-title">Akun Demo Cepat (Klik untuk isi otomatis):</p>
+        <div class="demo-buttons">
+          <button type="button" class="btn-chip" onclick="fillDemoAccount('admin', '123')">Admin HRD</button>
+          <button type="button" class="btn-chip" onclick="fillDemoAccount('pimpinan', '123')">Pimpinan Klinik</button>
+          <button type="button" class="btn-chip" onclick="fillDemoAccount('staf', '123')">Staf / Pegawai</button>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- APLIKASI UTAMA (MUNCUL SETELAH LOGIN) -->
+  <!-- APLIKASI UTAMA -->
   <div id="appShell" class="app-shell hidden">
+    <!-- SIDEBAR -->
     <aside id="sidebar" class="sidebar no-print">
-      <div class="sidebar-brand">
-        <h2>KLINIK SEHAT</h2>
-        <p>SIMPEG Terpadu</p>
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <span class="mini-badge">KS</span>
+          <div>
+            <h2>KLINIK SEHAT</h2>
+            <p>SIMPEG Terpadu</p>
+          </div>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Tutup Menu">&times;</button>
       </div>
-      <nav class="nav-menu" id="navMenu">
+
+      <nav class="sidebar-nav">
         <button type="button" class="nav-item active" data-page="dashboard">Dashboard</button>
-        <button type="button" class="nav-item" data-page="pegawai">Data Pegawai</button>
+        <button type="button" class="nav-item" data-page="pegawai">Data Pegawai (80)</button>
         <button type="button" class="nav-item" data-page="kehadiran">Rekap Kehadiran</button>
         <button type="button" class="nav-item" data-page="cuti">Pengajuan Cuti</button>
         <button type="button" class="nav-item" data-page="penggajian">Penggajian</button>
@@ -60,488 +73,537 @@
       </nav>
     </aside>
 
-    <div class="main-wrapper">
+    <div id="sidebarBackdrop" class="sidebar-backdrop no-print"></div>
+
+    <!-- KONTEN KANAN -->
+    <div class="main-container">
       <header class="topbar no-print">
         <div class="topbar-left">
-          <button type="button" id="btnToggleSidebar" class="btn-menu" aria-label="Toggle Menu">☰</button>
+          <button type="button" id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Buka Menu">&#9776;</button>
           <div>
             <h1 id="pageTitle">Dashboard</h1>
             <p id="pageSubtitle">Klinik Indonesia Sehat • Sistem Informasi Kepegawaian</p>
           </div>
         </div>
+
         <div class="topbar-actions">
-          <span id="userBadge" class="user-badge">Admin</span>
-          <button type="button" id="btnCetakHalaman" class="btn-outline-light">Cetak Halaman Ini</button>
-          <button type="button" id="btnResetSemua" class="btn-light-sm">Reset Data Demo</button>
-          <button type="button" id="btnLogout" class="btn-danger-sm">Keluar</button>
+          <span id="currentUserBadge" class="user-badge">Admin HRD (Administrator)</span>
+          <button type="button" class="btn btn-outline" onclick="cetakHalamanResmi()">Cetak Halaman Ini</button>
+          <button type="button" class="btn btn-secondary" onclick="resetDemoData()">Reset 80 Data Demo</button>
+          <button type="button" class="btn btn-danger" onclick="logoutUser()">Keluar</button>
         </div>
       </header>
 
-      <main class="content">
-        <div id="printGlobalKop" class="print-only print-kop">
-          <h2>KLINIK INDONESIA SEHAT</h2>
-          <p id="printGlobalJudul">LAPORAN SISTEM INFORMASI KEPEGAWAIAN</p>
-          <small id="metaCetakGlobal">Tanggal Cetak: -</small>
+      <!-- KOP SURAT RESMI (TAMPIL SAAT CETAK) -->
+      <div id="kopSuratPrint" class="print-letterhead print-only">
+        <div class="kop-top">
+          <div class="kop-logo">KS</div>
+          <div class="kop-instansi">
+            <h2>KLINIK INDONESIA SEHAT</h2>
+            <p class="kop-sub">SISTEM INFORMASI KEPEGAWAIAN (SIMPEG TERPADU)</p>
+            <p class="kop-alamat">Jl. Timor Raya No. 28, Kota Kupang, Nusa Tenggara Timur • Telp: (0380) 831-450 • Email: admin@klinikindonesiasehat.id</p>
+          </div>
         </div>
+        <div class="kop-meta">
+          <span><strong>Laporan:</strong> <span id="printDocTitle">Dashboard SIMPEG</span></span>
+          <span><strong>Tanggal Cetak:</strong> <span id="printTanggalWaktu">30 November 2026</span></span>
+        </div>
+      </div>
 
+      <main class="content-area">
         <!-- 1. DASHBOARD -->
-        <section id="page-dashboard" class="page active">
+        <section id="page-dashboard" class="page-section active">
           <div class="stats-grid">
-            <div class="stat-card"><span>Total Pegawai</span><strong id="dashTotalPegawai">0</strong></div>
-            <div class="stat-card"><span>Hadir Hari Ini</span><strong id="dashHadir">0</strong></div>
-            <div class="stat-card"><span>Cuti Menunggu / Aktif</span><strong id="dashCuti">0</strong></div>
-            <div class="stat-card"><span>Total Estimasi Gaji</span><strong id="dashGaji">Rp 0</strong></div>
+            <div class="stat-card accent-blue">
+              <span class="stat-label">Total Pegawai</span>
+              <strong id="statTotalPegawai" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card accent-green">
+              <span class="stat-label">Hadir Hari Ini</span>
+              <strong id="statHadirHariIni" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card accent-amber">
+              <span class="stat-label">Cuti Menunggu / Aktif</span>
+              <strong id="statCutiProses" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card accent-indigo">
+              <span class="stat-label">Total Estimasi Gaji</span>
+              <strong id="statTotalGaji" class="stat-value">Rp 0</strong>
+            </div>
           </div>
 
-          <div class="two-col">
+          <div class="two-col-grid">
             <div class="card">
-              <h3>Ringkasan per Profesi</h3>
-              <div id="dashProfesiList" class="summary-list"></div>
+              <div class="card-header">
+                <h3>Ringkasan per Profesi</h3>
+              </div>
+              <div id="profesiSummaryList" class="summary-list"></div>
             </div>
+
             <div class="card">
-              <h3>Pengumuman Terbaru Klinik</h3>
-              <div id="dashPengumumanList" class="announce-list"></div>
+              <div class="card-header">
+                <h3>Pengumuman Terbaru Klinik</h3>
+              </div>
+              <div id="dashboardAnnouncements" class="announcement-list"></div>
             </div>
           </div>
         </section>
 
         <!-- 2. DATA PEGAWAI -->
-        <section id="page-pegawai" class="page">
-          <div id="boxRegistrasi" class="card">
-            <div class="card-head">
+        <section id="page-pegawai" class="page-section">
+          <div class="card">
+            <div class="card-header flex-between">
               <div>
-                <h2 id="formPegawaiTitle">Registrasi Tenaga Medis / Pegawai</h2>
-                <p class="hint no-print">Tambah data pegawai baru, lalu cetak formulir registrasi bila diperlukan.</p>
+                <h3>Daftar Pegawai & Biodata (<span id="jumlahTampilPegawai">80</span> Data)</h3>
+                <p class="card-desc no-print">Klik <strong>View</strong> untuk melihat biodata utuh beserta foto profil pegawai.</p>
               </div>
-              <div class="btn-group no-print">
-                <button type="button" id="btnCetakFormReg" class="btn-accent">Cetak Form Registrasi</button>
-              </div>
-            </div>
-
-            <div class="print-only print-kop">
-              <h2>KLINIK INDONESIA SEHAT</h2>
-              <p>FORMULIR REGISTRASI TENAGA MEDIS / PEGAWAI</p>
-              <small id="metaCetakReg">Tanggal Cetak: -</small>
-            </div>
-
-            <form id="formPegawai" class="form-grid">
-              <div class="field">
-                <label for="pNoStr">No. STR / SIP / ID</label>
-                <input type="text" id="pNoStr" placeholder="STR-3111100126001" required />
-              </div>
-              <div class="field">
-                <label for="pNama">Nama Lengkap & Gelar</label>
-                <input type="text" id="pNama" placeholder="dr. Anisa Putri" required />
-              </div>
-              <div class="field">
-                <label for="pProfesi">Profesi</label>
-                <select id="pProfesi" required>
-                  <option value="">-- Pilih Profesi --</option>
-                  <option value="Dokter Umum">Dokter Umum</option>
-                  <option value="Dokter Gigi">Dokter Gigi</option>
-                  <option value="Perawat">Perawat</option>
-                  <option value="Bidan">Bidan</option>
-                  <option value="Apoteker">Apoteker</option>
-                  <option value="Administrasi">Administrasi</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="pUnit">Unit / Poli</label>
-                <select id="pUnit" required>
-                  <option value="">-- Pilih Unit --</option>
-                  <option value="Poli Umum & IGD">Poli Umum & IGD</option>
-                  <option value="Poli Gigi">Poli Gigi</option>
-                  <option value="Poli KIA & Kebidanan">Poli KIA & Kebidanan</option>
-                  <option value="Instalasi Farmasi">Instalasi Farmasi</option>
-                  <option value="Pendaftaran & Kasir">Pendaftaran & Kasir</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="pShift">Shift Utama</label>
-                <select id="pShift" required>
-                  <option value="Pagi (07.00 - 14.00)">Pagi (07.00 - 14.00)</option>
-                  <option value="Siang (14.00 - 21.00)">Siang (14.00 - 21.00)</option>
-                  <option value="Malam (21.00 - 07.00)">Malam (21.00 - 07.00)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="pStatus">Status Pegawai</label>
-                <select id="pStatus" required>
+              <div class="toolbar-group no-print">
+                <input type="text" id="searchPegawai" class="input-search" placeholder="Cari nama, ID, NIP, atau jabatan..." oninput="renderPegawaiTable()" />
+                <select id="filterStatusPegawai" class="input-select" onchange="renderPegawaiTable()">
+                  <option value="Semua">Semua Status</option>
                   <option value="Aktif">Aktif</option>
                   <option value="Cuti">Cuti</option>
-                  <option value="Non-Aktif">Non-Aktif</option>
+                  <option value="Nonaktif">Nonaktif</option>
                 </select>
-              </div>
-              <div class="field">
-                <label for="pGajiPokok">Gaji Pokok (Rp)</label>
-                <input type="number" id="pGajiPokok" min="0" value="3500000" required />
-              </div>
-              <div class="field">
-                <label for="pTunjangan">Tunjangan Medis/Shift (Rp)</label>
-                <input type="number" id="pTunjangan" min="0" value="1000000" required />
-              </div>
-              <div class="field">
-                <label for="pHp">No. HP / WA</label>
-                <input type="tel" id="pHp" placeholder="081234567890" required />
-              </div>
-              <div class="field">
-                <label for="pTglMasuk">Tanggal Masuk</label>
-                <input type="date" id="pTglMasuk" required />
-              </div>
-
-              <div class="print-only full-row sig-row">
-                <div>
-                  <p>Pimpinan Klinik</p>
-                  <div class="sig-gap"></div>
-                  <span>( ________________________ )</span>
-                </div>
-                <div>
-                  <p>Pegawai Bersangkutan</p>
-                  <div class="sig-gap"></div>
-                  <span id="sigNamaReg">( ________________________ )</span>
-                </div>
-              </div>
-
-              <div class="field full-row no-print">
-                <button type="submit" id="btnSimpanPegawai" class="btn-primary">Simpan Pegawai</button>
-              </div>
-            </form>
-          </div>
-
-          <div id="boxDaftarPegawai" class="card">
-            <div class="toolbar no-print">
-              <h3>Daftar Pegawai Klinik Indonesia Sehat</h3>
-              <div class="filters">
-                <input type="search" id="cariPegawai" placeholder="Cari nama / STR / unit..." />
-                <select id="filterProfesiPegawai">
-                  <option value="ALL">Semua Profesi</option>
-                  <option value="Dokter Umum">Dokter Umum</option>
-                  <option value="Dokter Gigi">Dokter Gigi</option>
-                  <option value="Perawat">Perawat</option>
-                  <option value="Bidan">Bidan</option>
-                  <option value="Apoteker">Apoteker</option>
-                  <option value="Administrasi">Administrasi</option>
-                </select>
-                <button type="button" id="btnCetakDaftarPegawai" class="btn-primary">Cetak Daftar Pegawai</button>
-                <button type="button" id="btnExportCsvPegawai" class="btn-secondary">Export CSV</button>
+                <button type="button" class="btn btn-outline" onclick="exportPegawaiCSV()">Export CSV</button>
+                <button type="button" class="btn btn-primary" onclick="bukaFormPegawai()">+ Tambah Pegawai</button>
               </div>
             </div>
 
-            <div class="print-only print-kop">
-              <h2>KLINIK INDONESIA SEHAT</h2>
-              <p>DAFTAR PEGAWAI & TENAGA MEDIS</p>
-              <small id="metaCetakDaftar">Tanggal Cetak: -</small>
-            </div>
-
-            <div class="table-wrap">
-              <table>
+            <div class="table-responsive">
+              <table class="data-table">
                 <thead>
                   <tr>
-                    <th>No. STR / ID</th>
-                    <th>Nama</th>
-                    <th>Profesi</th>
-                    <th>Unit</th>
-                    <th>Shift</th>
-                    <th>Kontak</th>
+                    <th>ID</th>
+                    <th>NIP / NIK</th>
+                    <th>Nama Lengkap</th>
+                    <th>Profesi / Jabatan</th>
+                    <th>Unit Penugasan</th>
+                    <th>Kehadiran</th>
                     <th>Status</th>
                     <th class="no-print">Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="tabelPegawaiBody"></tbody>
+                <tbody id="pegawaiTableBody"></tbody>
               </table>
             </div>
           </div>
         </section>
 
         <!-- 3. REKAP KEHADIRAN -->
-        <section id="page-kehadiran" class="page">
-          <div class="card no-print">
-            <h3>Catat Kehadiran Harian</h3>
-            <form id="formKehadiran" class="form-grid">
-              <div class="field">
-                <label for="kTanggal">Tanggal</label>
-                <input type="date" id="kTanggal" required />
-              </div>
-              <div class="field">
-                <label for="kPegawaiId">Pegawai</label>
-                <select id="kPegawaiId" required></select>
-              </div>
-              <div class="field">
-                <label for="kStatus">Keterangan</label>
-                <select id="kStatus" required>
-                  <option value="Hadir">Hadir</option>
-                  <option value="Terlambat">Terlambat</option>
-                  <option value="Izin">Izin</option>
-                  <option value="Sakit">Sakit</option>
-                  <option value="Alpha">Alpha</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="kKet">Catatan</label>
-                <input type="text" id="kKet" placeholder="Contoh: Shift pagi tepat waktu" />
-              </div>
-              <div class="field full-row">
-                <button type="submit" class="btn-primary">Simpan Kehadiran</button>
-              </div>
-            </form>
-          </div>
-
+        <section id="page-kehadiran" class="page-section">
           <div class="card">
-            <h3>Log & Rekap Kehadiran</h3>
-            <div class="table-wrap">
-              <table>
+            <div class="card-header flex-between">
+              <div>
+                <h3>Rekap Kehadiran Pegawai</h3>
+                <p class="card-desc">Catatan absensi harian seluruh pegawai klinik.</p>
+              </div>
+              <button type="button" class="btn btn-primary no-print" onclick="tambahAbsensiCepat()">+ Catat Hadir Hari Ini</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
                 <thead>
                   <tr>
                     <th>Tanggal</th>
                     <th>Nama Pegawai</th>
-                    <th>Unit</th>
-                    <th>Status</th>
-                    <th>Catatan</th>
+                    <th>Jabatan</th>
+                    <th>Shift</th>
+                    <th>Jam Masuk</th>
+                    <th>Status Absen</th>
                   </tr>
                 </thead>
-                <tbody id="tabelKehadiranBody"></tbody>
+                <tbody id="kehadiranTableBody"></tbody>
               </table>
             </div>
           </div>
         </section>
 
         <!-- 4. PENGAJUAN CUTI -->
-        <section id="page-cuti" class="page">
-          <div class="card no-print">
-            <h3>Form Pengajuan Cuti</h3>
-            <form id="formCuti" class="form-grid">
-              <div class="field">
-                <label for="cPegawaiId">Pegawai</label>
-                <select id="cPegawaiId" required></select>
+        <section id="page-cuti" class="page-section">
+          <div class="two-col-grid">
+            <div class="card no-print">
+              <div class="card-header">
+                <h3>Form Pengajuan Cuti</h3>
               </div>
-              <div class="field">
-                <label for="cJenis">Jenis Cuti</label>
-                <select id="cJenis" required>
-                  <option value="Cuti Tahunan">Cuti Tahunan</option>
-                  <option value="Cuti Sakit">Cuti Sakit</option>
-                  <option value="Cuti Melahirkan">Cuti Melahirkan</option>
-                  <option value="Cuti Penting">Cuti Penting</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="cMulai">Tanggal Mulai</label>
-                <input type="date" id="cMulai" required />
-              </div>
-              <div class="field">
-                <label for="cSelesai">Tanggal Selesai</label>
-                <input type="date" id="cSelesai" required />
-              </div>
-              <div class="field full-row">
-                <label for="cAlasan">Alasan Cuti</label>
-                <input type="text" id="cAlasan" placeholder="Keperluan keluarga / pemulihan" required />
-              </div>
-              <div class="field full-row">
-                <button type="submit" class="btn-primary">Ajukan Cuti</button>
-              </div>
-            </form>
-          </div>
+              <form id="cutiForm" class="stack-form">
+                <div class="form-group">
+                  <label for="cutiPegawai">Nama Pegawai</label>
+                  <select id="cutiPegawai" class="input-select" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="cutiJenis">Jenis Cuti</label>
+                  <select id="cutiJenis" class="input-select">
+                    <option value="Cuti Tahunan">Cuti Tahunan</option>
+                    <option value="Cuti Sakit">Cuti Sakit</option>
+                    <option value="Keperluan Keluarga">Keperluan Keluarga</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="cutiDurasi">Jumlah Hari</label>
+                  <input type="number" id="cutiDurasi" min="1" max="30" value="2" required />
+                </div>
+                <div class="form-group">
+                  <label for="cutiAlasan">Keterangan</label>
+                  <input type="text" id="cutiAlasan" placeholder="Contoh: Keperluan keluarga" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Kirim Pengajuan</button>
+              </form>
+            </div>
 
-          <div class="card">
-            <h3>Daftar Pengajuan Cuti</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Pegawai</th>
-                    <th>Jenis Cuti</th>
-                    <th>Periode</th>
-                    <th>Alasan</th>
-                    <th>Status</th>
-                    <th class="no-print">Persetujuan</th>
-                  </tr>
-                </thead>
-                <tbody id="tabelCutiBody"></tbody>
-              </table>
+            <div class="card">
+              <div class="card-header">
+                <h3>Daftar Pengajuan Cuti</h3>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Pegawai</th>
+                      <th>Jenis & Durasi</th>
+                      <th>Status</th>
+                      <th class="no-print">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cutiTableBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
 
         <!-- 5. PENGGAJIAN -->
-        <section id="page-penggajian" class="page">
+        <section id="page-penggajian" class="page-section">
           <div class="card">
-            <div class="toolbar">
-              <h3>Rekap Penggajian Bulanan Klinik</h3>
-              <div class="filters no-print">
-                <input type="number" id="gPotonganDefault" min="0" value="150000" style="width:160px" />
-                <button type="button" id="btnHitungUlangGaji" class="btn-secondary">Terapkan Potongan (Rp)</button>
-                <button type="button" id="btnCetakGaji" class="btn-primary">Cetak Rekap Gaji</button>
-              </div>
+            <div class="card-header">
+              <h3>Rekapitulasi Gaji & Tunjangan (80 Pegawai)</h3>
+              <p class="card-desc">Perhitungan gaji pokok + tunjangan profesi/kinerja.</p>
             </div>
-            <div class="table-wrap">
-              <table>
+            <div class="table-responsive">
+              <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Nama</th>
-                    <th>Profesi</th>
+                    <th>ID</th>
+                    <th>Nama Pegawai</th>
+                    <th>Jabatan</th>
                     <th>Gaji Pokok</th>
                     <th>Tunjangan</th>
-                    <th>Potongan</th>
-                    <th>Gaji Bersih</th>
+                    <th>Total Gaji</th>
                   </tr>
                 </thead>
-                <tbody id="tabelGajiBody"></tbody>
+                <tbody id="penggajianTableBody"></tbody>
               </table>
             </div>
           </div>
         </section>
 
         <!-- 6. JADWAL KERJA -->
-        <section id="page-jadwal" class="page">
-          <div class="card no-print">
-            <h3>Atur Jadwal Kerja / Shift</h3>
-            <form id="formJadwal" class="form-grid">
-              <div class="field">
-                <label for="jHari">Hari</label>
-                <select id="jHari" required>
-                  <option value="Senin">Senin</option>
-                  <option value="Selasa">Selasa</option>
-                  <option value="Rabu">Rabu</option>
-                  <option value="Kamis">Kamis</option>
-                  <option value="Jumat">Jumat</option>
-                  <option value="Sabtu">Sabtu</option>
-                  <option value="Minggu">Minggu</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="jPegawaiId">Pegawai</label>
-                <select id="jPegawaiId" required></select>
-              </div>
-              <div class="field">
-                <label for="jShift">Shift</label>
-                <select id="jShift" required>
-                  <option value="Pagi (07.00 - 14.00)">Pagi (07.00 - 14.00)</option>
-                  <option value="Siang (14.00 - 21.00)">Siang (14.00 - 21.00)</option>
-                  <option value="Malam (21.00 - 07.00)">Malam (21.00 - 07.00)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="jArea">Penugasan</label>
-                <input type="text" id="jArea" placeholder="Contoh: Jaga Poli Umum" required />
-              </div>
-              <div class="field full-row">
-                <button type="submit" class="btn-primary">Simpan Jadwal</button>
-              </div>
-            </form>
-          </div>
-
+        <section id="page-jadwal" class="page-section">
           <div class="card">
-            <h3>Jadwal Kerja Pegawai</h3>
-            <div class="table-wrap">
-              <table>
+            <div class="card-header">
+              <h3>Jadwal Shift Kerja Klinik</h3>
+              <p class="card-desc">Pengaturan shift operasional pelayanan medis & administrasi.</p>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Hari</th>
                     <th>Pegawai</th>
                     <th>Profesi</th>
-                    <th>Shift</th>
-                    <th>Penugasan</th>
+                    <th>Hari Kerja</th>
+                    <th>Jam Shift</th>
+                    <th>Ruang / Unit</th>
                   </tr>
                 </thead>
-                <tbody id="tabelJadwalBody"></tbody>
+                <tbody id="jadwalTableBody"></tbody>
               </table>
             </div>
           </div>
         </section>
 
         <!-- 7. RIWAYAT JABATAN -->
-        <section id="page-riwayat" class="page">
-          <div class="card no-print">
-            <h3>Tambah Riwayat Jabatan / Mutasi</h3>
-            <form id="formRiwayat" class="form-grid">
-              <div class="field">
-                <label for="rPegawaiId">Pegawai</label>
-                <select id="rPegawaiId" required></select>
-              </div>
-              <div class="field">
-                <label for="rJabatan">Jabatan / Peran</label>
-                <input type="text" id="rJabatan" placeholder="Contoh: Koordinator Poli KIA" required />
-              </div>
-              <div class="field">
-                <label for="rUnit">Unit Kerja</label>
-                <input type="text" id="rUnit" placeholder="Contoh: Poli KIA & Kebidanan" required />
-              </div>
-              <div class="field">
-                <label for="rTahun">Tahun / Periode</label>
-                <input type="text" id="rTahun" placeholder="Contoh: 2025 - Sekarang" required />
-              </div>
-              <div class="field full-row">
-                <button type="submit" class="btn-primary">Simpan Riwayat</button>
-              </div>
-            </form>
-          </div>
-
+        <section id="page-riwayat" class="page-section">
           <div class="card">
-            <h3>Riwayat Jabatan Pegawai</h3>
-            <div class="table-wrap">
-              <table>
+            <div class="card-header">
+              <h3>Riwayat Jabatan & Mutasi</h3>
+              <p class="card-desc">Catatan penempatan dan promosi pegawai di Klinik Indonesia Sehat.</p>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Pegawai</th>
-                    <th>Jabatan</th>
-                    <th>Unit Kerja</th>
                     <th>Periode</th>
+                    <th>Nama Pegawai</th>
+                    <th>Jabatan Sebelumnya</th>
+                    <th>Jabatan Saat Ini</th>
+                    <th>Catatan</th>
                   </tr>
                 </thead>
-                <tbody id="tabelRiwayatBody"></tbody>
+                <tbody id="riwayatTableBody"></tbody>
               </table>
             </div>
           </div>
         </section>
 
         <!-- 8. PENGUMUMAN -->
-        <section id="page-pengumuman" class="page">
-          <div class="card no-print">
-            <h3>Buat Pengumuman Baru</h3>
-            <form id="formPengumuman" class="form-grid">
-              <div class="field">
-                <label for="mJudul">Judul Pengumuman</label>
-                <input type="text" id="mJudul" placeholder="Contoh: Apel Pagi & Pembaruan SOP" required />
+        <section id="page-pengumuman" class="page-section">
+          <div class="two-col-grid">
+            <div class="card no-print">
+              <div class="card-header">
+                <h3>Buat Pengumuman Baru</h3>
               </div>
-              <div class="field">
-                <label for="mKategori">Kategori</label>
-                <select id="mKategori">
-                  <option value="Informasi">Informasi</option>
-                  <option value="Penting">Penting</option>
-                  <option value="Jadwal">Jadwal</option>
-                </select>
-              </div>
-              <div class="field full-row">
-                <label for="mIsi">Isi Pengumuman</label>
-                <textarea id="mIsi" rows="3" placeholder="Tulis detail pengumuman untuk seluruh pegawai klinik..." required></textarea>
-              </div>
-              <div class="field full-row">
-                <button type="submit" class="btn-primary">Publikasikan Pengumuman</button>
-              </div>
-            </form>
-          </div>
+              <form id="pengumumanForm" class="stack-form">
+                <div class="form-group">
+                  <label for="pengumumanJudul">Judul Pengumuman</label>
+                  <input type="text" id="pengumumanJudul" placeholder="Contoh: Rapat Koordinasi Bulanan" required />
+                </div>
+                <div class="form-group">
+                  <label for="pengumumanIsi">Isi Pengumuman</label>
+                  <textarea id="pengumumanIsi" rows="4" placeholder="Tuliskan informasi penting untuk seluruh pegawai..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Publikasikan</button>
+              </form>
+            </div>
 
-          <div class="card">
-            <h3>Papan Pengumuman Klinik Indonesia Sehat</h3>
-            <div id="daftarPengumumanFull" class="announce-list"></div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Arsip Pengumuman</h3>
+              </div>
+              <div id="pengumumanListAll" class="announcement-list"></div>
+            </div>
           </div>
         </section>
 
         <!-- 9. PROFIL PEMBUAT -->
-        <section id="page-profil" class="page">
-          <div class="card profile-card">
-            <div class="profile-avatar">KS</div>
-            <div class="profile-info">
-              <h2 id="profNama">Odi Kase</h2>
-              <p id="profRole">Pengembang Sistem Informasi Kepegawaian (SIMPEG)</p>
-              <ul class="profile-meta">
-                <li><strong>Institusi / Studi:</strong> <span id="profKampus">Universitas Citra Bangsa • S1 Teknologi Informasi</span></li>
-                <li><strong>Domisili:</strong> <span id="profLokasi">Kota Kupang, Nusa Tenggara Timur</span></li>
-                <li><strong>Proyek:</strong> SIMPEG Klinik Indonesia Sehat (index.html, style.css, script.js, GitHub Pages)</li>
-              </ul>
+        <section id="page-profil" class="page-section">
+          <div class="card profile-creator-card">
+            <div class="creator-header">
+              <img src="foto-profil.jpg" alt="Foto Profil Pembuat" class="creator-photo" onerror="this.src='https://via.placeholder.com/110x135?text=Foto+Profil'" />
+              <div>
+                <span class="pill-tag">Pengembang Sistem SIMPEG</span>
+                <h3>Odi Kase</h3>
+                <p class="muted-text">Program Studi Teknologi Informasi • Universitas Citra Bangsa</p>
+                <p class="creator-bio">
+                  Sistem Informasi Kepegawaian (SIMPEG) Klinik Indonesia Sehat dirancang untuk membantu pengelolaan data 80 pegawai, biodata lengkap, kehadiran, cuti, penggajian, jadwal shift, dan informasi internal klinik secara terstruktur.
+                </p>
+              </div>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-box">
+                <strong>Nama Lengkap</strong>
+                <span>Odi Kase</span>
+              </div>
+              <div class="info-box">
+                <strong>Program Studi</strong>
+                <span>Teknologi Informasi</span>
+              </div>
+              <div class="info-box">
+                <strong>Institusi</strong>
+                <span>Universitas Citra Bangsa</span>
+              </div>
+              <div class="info-box">
+                <strong>Repositori</strong>
+                <span>simpeg-klinik-indonesia-sehat</span>
+              </div>
             </div>
           </div>
         </section>
+
+        <!-- BLOK TANDA TANGAN RESMI (TAMPIL SAAT CETAK) -->
+        <div id="ttdPrintBlock" class="print-signature print-only">
+          <div class="ttd-box">
+            <p id="ttdKotaTanggal">Kupang, 30 November 2026</p>
+            <p>Mengetahui,</p>
+            <p class="ttd-jabatan">Admin HRD / Pengelola SIMPEG</p>
+            <div class="ttd-space"></div>
+            <p class="ttd-nama"><strong>Odi Kase</strong></p>
+          </div>
+        </div>
       </main>
+    </div>
+  </div>
+
+  <!-- MODAL BIODATA UTUH PEGAWAI -->
+  <div id="modalBiodata" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header no-print">
+        <h3 id="modalBiodataTitle">Biodata Utuh — Pegawai</h3>
+        <button type="button" class="close-modal-btn" onclick="tutupModalBiodata()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Kop khusus saat cetak modal biodata -->
+        <div class="print-letterhead print-only">
+          <div class="kop-top">
+            <div class="kop-logo">KS</div>
+            <div class="kop-instansi">
+              <h2>KLINIK INDONESIA SEHAT</h2>
+              <p class="kop-sub">SURAT KETERANGAN BIODATA PEGAWAI</p>
+              <p class="kop-alamat">Jl. Timor Raya No. 28, Kota Kupang, NTT • Telp: (0380) 831-450</p>
+            </div>
+          </div>
+          <div class="kop-meta">
+            <span><strong>Dokumen:</strong> Biodata Utuh Pegawai</span>
+            <span><strong>Tanggal Cetak:</strong> <span id="printBiodataTanggal">30 November 2026</span></span>
+          </div>
+        </div>
+
+        <div class="biodata-banner">
+          <img id="bioFotoImg" src="foto-profil.jpg" alt="Foto Profil Pegawai" class="biodata-avatar" onerror="this.src='https://via.placeholder.com/95x115?text=Foto'" />
+          <div class="biodata-banner-info">
+            <h4 id="bioNamaUtama">-</h4>
+            <p id="bioKodeSub" class="biodata-sub">ID: - • NIP/NIK: -</p>
+            <p id="bioNamaFileFoto" class="biodata-file">Foto Profil: foto-profil.jpg</p>
+          </div>
+        </div>
+
+        <table class="biodata-detail-table">
+          <tbody>
+            <tr>
+              <th>ID PEGAWAI</th>
+              <td id="bioFieldId">-</td>
+            </tr>
+            <tr>
+              <th>NIP / NIK</th>
+              <td id="bioFieldNip">-</td>
+            </tr>
+            <tr>
+              <th>NAMA LENGKAP</th>
+              <td id="bioFieldNama">-</td>
+            </tr>
+            <tr>
+              <th>ALAMAT LENGKAP</th>
+              <td id="bioFieldAlamat">-</td>
+            </tr>
+            <tr>
+              <th>UNIT / INSTANSI</th>
+              <td id="bioFieldUnit">-</td>
+            </tr>
+            <tr>
+              <th>PROFESI / JABATAN</th>
+              <td id="bioFieldJabatan">-</td>
+            </tr>
+            <tr>
+              <th>PENUGASAN</th>
+              <td id="bioFieldPenugasan">-</td>
+            </tr>
+            <tr>
+              <th>KEHADIRAN</th>
+              <td id="bioFieldKehadiran">-</td>
+            </tr>
+            <tr>
+              <th>GAJI BULANAN</th>
+              <td id="bioFieldGaji">-</td>
+            </tr>
+            <tr>
+              <th>STATUS</th>
+              <td><span id="bioFieldStatus" class="status-badge status-aktif">Aktif</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="print-signature print-only">
+          <div class="ttd-box">
+            <p id="ttdModalTanggal">Kupang, 30 November 2026</p>
+            <p>Disahkan oleh,</p>
+            <p class="ttd-jabatan">Bagian Kepegawaian Klinik</p>
+            <div class="ttd-space"></div>
+            <p class="ttd-nama"><strong>Odi Kase</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-outline" onclick="cetakBiodataUtuh()">Cetak Biodata</button>
+        <button type="button" class="btn btn-primary" onclick="tutupModalBiodata()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT PEGAWAI -->
+  <div id="modalFormPegawai" class="modal-backdrop no-print hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="formPegawaiTitle">Tambah Data Pegawai</h3>
+        <button type="button" class="close-modal-btn" onclick="tutupFormPegawai()">&times;</button>
+      </div>
+      <form id="pegawaiForm" class="modal-body stack-form">
+        <input type="hidden" id="pegawaiEditIndex" />
+
+        <div class="two-col-inline">
+          <div class="form-group">
+            <label for="inputIdPegawai">ID Pegawai</label>
+            <input type="text" id="inputIdPegawai" placeholder="Contoh: PGW-081" required />
+          </div>
+          <div class="form-group">
+            <label for="inputNipPegawai">NIP / NIK</label>
+            <input type="text" id="inputNipPegawai" placeholder="Contoh: 5371041205980081" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputNamaPegawai">Nama Lengkap</label>
+          <input type="text" id="inputNamaPegawai" placeholder="Masukkan nama lengkap" required />
+        </div>
+
+        <div class="form-group">
+          <label for="inputAlamatPegawai">Alamat Lengkap</label>
+          <input type="text" id="inputAlamatPegawai" placeholder="Jl. Contoh No. 12, Kota Kupang, NTT" required />
+        </div>
+
+        <div class="two-col-inline">
+          <div class="form-group">
+            <label for="inputJabatanPegawai">Profesi / Jabatan</label>
+            <select id="inputJabatanPegawai" class="input-select">
+              <option value="Dokter Umum">Dokter Umum</option>
+              <option value="Perawat">Perawat</option>
+              <option value="Apoteker">Apoteker</option>
+              <option value="Analis Laboratorium">Analis Laboratorium</option>
+              <option value="Admin HRD">Admin HRD</option>
+              <option value="Kepala Klinik">Kepala Klinik</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inputPenugasanPegawai">Unit Penugasan</label>
+            <input type="text" id="inputPenugasanPegawai" placeholder="Contoh: Poliklinik Umum" required />
+          </div>
+        </div>
+
+        <div class="two-col-inline">
+          <div class="form-group">
+            <label for="inputGajiPokok">Gaji Pokok (Rp)</label>
+            <input type="number" id="inputGajiPokok" min="0" step="50000" value="4500000" required />
+          </div>
+          <div class="form-group">
+            <label for="inputTunjangan">Tunjangan (Rp)</label>
+            <input type="number" id="inputTunjangan" min="0" step="50000" value="1200000" required />
+          </div>
+        </div>
+
+        <div class="two-col-inline">
+          <div class="form-group">
+            <label for="inputKehadiran">Kehadiran (%)</label>
+            <input type="text" id="inputKehadiran" value="98%" required />
+          </div>
+          <div class="form-group">
+            <label for="inputStatusPegawai">Status</label>
+            <select id="inputStatusPegawai" class="input-select">
+              <option value="Aktif">Aktif</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputFotoFile">Upload Foto Profil (Opsional — Default: foto-profil.jpg)</label>
+          <input type="file" id="inputFotoFile" accept="image/*" />
+          <small id="currentFotoInfo" class="muted-text">Foto saat ini: foto-profil.jpg</small>
+        </div>
+
+        <div class="modal-footer no-border-top">
+          <button type="button" class="btn btn-outline" onclick="tutupFormPegawai()">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pegawai</button>
+        </div>
+      </form>
     </div>
   </div>
 
