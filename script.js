@@ -1,4 +1,4 @@
-const DB_KEY = "simpeg_klinik_indonesia_sehat_no_edit_del_v1";
+const DB_KEY = "simpeg_klinik_indonesia_sehat_no_edit_del_v2";
 const AUTH_SESSION_KEY = "simpeg_klinik_auth_session_v1";
 
 // Daftar akun pengguna yang diizinkan masuk
@@ -15,9 +15,9 @@ const profilPembuat = {
   lokasi: "Kota Kupang, Nusa Tenggara Timur"
 };
 
-const defaultState = {
-  potonganGaji: 150000,
-  pegawai: [
+// Generator 80 Data Pegawai Klinik Indonesia Sehat
+function generate80Pegawai() {
+  const dataAwal = [
     {
       id: 1,
       noStr: "STR-3111100126001",
@@ -57,7 +57,78 @@ const defaultState = {
       hp: "081234560003",
       tglMasuk: "2023-06-20"
     }
-  ],
+  ];
+
+  const namaDepan = [
+    "Aditya", "Bagas", "Citra", "Dian", "Eka", "Fajar", "Gita", "Hadi",
+    "Indah", "Joko", "Kartika", "Lukman", "Maya", "Nanda", "Oktavia", "Putra",
+    "Qori", "Rina", "Surya", "Tari", "Umar", "Vina", "Wahyu", "Yulia", "Zainal",
+    "Agus", "Bella", "Candra", "Desi", "Erik", "Fitri", "Galih", "Hana", "Irfan",
+    "Julia", "Kurniawan", "Laras", "Melati", "Nugroho", "Putri", "Rama", "Sari",
+    "Taufik", "Utami", "Vicky", "Wulan", "Yusuf", "Zahra", "Arif", "Ratna"
+  ];
+
+  const namaBelakang = [
+    "Pratama", "Saputra", "Wulandari", "Kusuma", "Santoso", "Permata", "Nugraha",
+    "Rahmawati", "Setiawan", "Anggraini", "Hidayat", "Puspita", "Wibowo", "Maharani",
+    "Kurnia", "Firmansyah", "Lestari", "Susanto", "Handayani", "Maulana", "Safitri",
+    "Ramadhan", "Kartini", "Gunawan", "Oktaviani", "Suryadi", "Melinda", "Halim",
+    "Purnama", "Yulianti", "Syahputra", "Novitasari", "Hermawan", "Ayu", "Hakim"
+  ];
+
+  const konfigurasiProfesi = [
+    { profesi: "Dokter Umum", unit: "Poli Umum & IGD", prefix: "dr. ", suffix: "", gaji: 6500000, tunj: 2500000 },
+    { profesi: "Dokter Gigi", unit: "Poli Gigi", prefix: "drg. ", suffix: "", gaji: 6200000, tunj: 2200000 },
+    { profesi: "Perawat", unit: "Poli Umum & IGD", prefix: "Ns. ", suffix: ", S.Kep", gaji: 3800000, tunj: 1200000 },
+    { profesi: "Bidan", unit: "Poli KIA & Kebidanan", prefix: "", suffix: ", A.Md.Keb", gaji: 3600000, tunj: 1000000 },
+    { profesi: "Apoteker", unit: "Instalasi Farmasi", prefix: "apt. ", suffix: ", S.Farm", gaji: 4500000, tunj: 1500000 },
+    { profesi: "Administrasi", unit: "Pendaftaran & Kasir", prefix: "", suffix: ", S.E", gaji: 3200000, tunj: 800000 }
+  ];
+
+  const daftarShift = [
+    "Pagi (07.00 - 14.00)",
+    "Siang (14.00 - 21.00)",
+    "Malam (21.00 - 07.00)"
+  ];
+
+  const hasil = [...dataAwal];
+
+  for (let i = 4; i <= 80; i++) {
+    const cfg = konfigurasiProfesi[(i - 4) % konfigurasiProfesi.length];
+    const depan = namaDepan[(i * 3) % namaDepan.length];
+    const belakang = namaBelakang[(i * 7) % namaBelakang.length];
+    const namaLengkap = `${cfg.prefix}${depan} ${belakang}${cfg.suffix}`;
+
+    const urut = String(i).padStart(4, "0");
+    const tahun = 2021 + (i % 5);
+    const bulan = String((i % 12) + 1).padStart(2, "0");
+    const hari = String((i % 27) + 1).padStart(2, "0");
+
+    let status = "Aktif";
+    if (i % 19 === 0) status = "Cuti";
+    else if (i % 29 === 0) status = "Non-Aktif";
+
+    hasil.push({
+      id: i,
+      noStr: `STR-311110012${urut}`,
+      nama: namaLengkap,
+      profesi: cfg.profesi,
+      unit: cfg.unit,
+      shift: daftarShift[i % daftarShift.length],
+      status: status,
+      gajiPokok: cfg.gaji,
+      tunjangan: cfg.tunj,
+      hp: `08123456${urut}`,
+      tglMasuk: `${tahun}-${bulan}-${hari}`
+    });
+  }
+
+  return hasil;
+}
+
+const defaultState = {
+  potonganGaji: 150000,
+  pegawai: generate80Pegawai(),
   kehadiran: [
     { id: 1, tanggal: "2026-11-28", pegawaiId: 1, status: "Hadir", catatan: "Shift pagi IGD" },
     { id: 2, tanggal: "2026-11-28", pegawaiId: 2, status: "Hadir", catatan: "Triage & rawat luka" }
@@ -315,6 +386,8 @@ function renderPegawai() {
   tbody.innerHTML = "";
 
   list.forEach((p) => {
+    const badgeClass =
+      p.status === "Cuti" ? "badge-warn" : p.status === "Non-Aktif" ? "badge-bad" : "badge-ok";
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>${p.noStr}</strong></td>
@@ -323,7 +396,7 @@ function renderPegawai() {
       <td>${p.unit}</td>
       <td>${p.shift}</td>
       <td>${p.hp}</td>
-      <td><span class="badge ${p.status === "Cuti" ? "badge-warn" : "badge-ok"}">${p.status}</span></td>
+      <td><span class="badge ${badgeClass}">${p.status}</span></td>
       <td class="no-print">
         <button class="btn-sm btn-print-row" onclick="cetakFormPegawaiById(${p.id})">Cetak Form</button>
       </td>
