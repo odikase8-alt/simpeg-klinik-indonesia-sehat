@@ -23,7 +23,7 @@ const USERS_DB = [
   { username: "staf", password: "123", name: "Odi Kase", role: "Staf Pegawai" }
 ];
 
-// State Aplikasi Utama yang terhubung ke Supabase
+// State Aplikasi Utama
 let appData = {
   pegawai: [],
   kehadiran: [],
@@ -32,6 +32,14 @@ let appData = {
   riwayat: [],
   pengumuman: []
 };
+
+function getTanggalHariIniPendek() {
+  return new Date().toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+}
 
 function generate80PegawaiDefault() {
   const daftar = [];
@@ -108,7 +116,7 @@ async function isi80PegawaiKeSupabase(paksaReset = false) {
     const { error: delError } = await supabaseClient
       .from("pegawai")
       .delete()
-      .gt("id", 0);
+      .neq("id", -1);
 
     if (delError) {
       console.warn("Gagal menghapus data lama di Supabase:", delError.message);
@@ -145,9 +153,11 @@ async function isi80PegawaiKeSupabase(paksaReset = false) {
 }
 
 function bangunDataPendukung(daftarPegawai) {
+  const tglHariIni = getTanggalHariIniPendek();
   const hadirCount = Math.max(1, daftarPegawai.filter((p) => p.status === "Aktif").length);
+
   appData.kehadiran = daftarPegawai.slice(0, Math.min(10, hadirCount)).map((p, i) => ({
-    tanggal: "30 Nov 2026",
+    tanggal: tglHariIni,
     nama: p.nama,
     jabatan: p.jabatan,
     shift: i % 2 === 0 ? "Shift Pagi" : "Shift Siang",
@@ -187,18 +197,20 @@ function bangunDataPendukung(daftarPegawai) {
 
   appData.pengumuman = [
     {
-      judul: "Sistem SIMPEG Terhubung ke Supabase",
-      isi: "Database klinik kini aktif dan memuat data pegawai terpusat.",
-      tanggal: "30 Nov 2026"
+      judul: "Sistem SIMPEG Klinik Indonesia Sehat Aktif",
+      isi: window.supabaseClient
+        ? "Database klinik terhubung ke Supabase dan memuat data pegawai terpusat."
+        : "Mode 80 data pegawai aktif. Lengkapi SUPABASE_ANON_KEY di index.html untuk sinkronisasi database online.",
+      tanggal: tglHariIni
     }
   ];
 }
 
-// --- FUNGSI AMBIL DATA DARI SUPABASE ---
+// --- FUNGSI AMBIL DATA ---
 async function loadAppDataFromSupabase(paksaReset80 = false) {
-  try {
-    const template80 = generate80PegawaiDefault();
+  const template80 = generate80PegawaiDefault();
 
+  try {
     if (!window.supabaseClient) {
       appData.pegawai = template80;
       bangunDataPendukung(appData.pegawai);
@@ -227,11 +239,15 @@ async function loadAppDataFromSupabase(paksaReset80 = false) {
       appData.pegawai = pegawaiData.map((p, idx) => mapRowToPegawai(p, idx, template80));
     }
 
+    if (!Array.isArray(appData.pegawai) || appData.pegawai.length === 0) {
+      appData.pegawai = template80;
+    }
+
     bangunDataPendukung(appData.pegawai);
     renderAll();
   } catch (err) {
-    console.error("Kesalahan koneksi Supabase:", err);
-    appData.pegawai = generate80PegawaiDefault();
+    console.error("Kesalahan memuat data:", err);
+    appData.pegawai = template80;
     bangunDataPendukung(appData.pegawai);
     renderAll();
   }
@@ -370,15 +386,24 @@ document.getElementById("sidebarBackdrop").addEventListener("click", () => {
 });
 
 function renderAll() {
-  renderDashboard();
-  renderPegawaiTable();
-  renderKehadiranTable();
-  renderCutiOptions();
-  renderCutiTable();
-  renderPenggajianTable();
-  renderJadwalTable();
-  renderRiwayatTable();
-  renderPengumuman();
+  const renderers = [
+    renderDashboard,
+    renderPegawaiTable,
+    renderKehadiranTable,
+    renderCutiOptions,
+    renderCutiTable,
+    renderPenggajianTable,
+    renderJadwalTable,
+    renderRiwayatTable,
+    renderPengumuman
+  ];
+  renderers.forEach((fn) => {
+    try {
+      fn();
+    } catch (err) {
+      console.warn("Gagal render:", fn.name, err.message);
+    }
+  });
 }
 
 function renderDashboard() {
@@ -420,18 +445,19 @@ function getStatusClass(status) {
 
 function renderPegawaiTable() {
   const search = (document.getElementById("searchPegawai")?.value || "").trim().toLowerCase();
-  const filter = document.getElementById("filterStatusPegawai").value;
+  const filter = document.getElementById("filterStatusPegawai")?.value || "Semua";
   const tbody = document.getElementById("pegawaiTableBody");
+  if (!tbody) return;
 
   const filtered = appData.pegawai.filter((p) => {
     const kodeTampil = (p.kodePegawai || String(p.id)).toLowerCase();
     const cocokStatus = filter === "Semua" || p.status === filter;
     const cocokCari =
       !search ||
-      p.nama.toLowerCase().includes(search) ||
+      String(p.nama || "").toLowerCase().includes(search) ||
       kodeTampil.includes(search) ||
       String(p.nip || "").toLowerCase().includes(search) ||
-      p.jabatan.toLowerCase().includes(search);
+      String(p.jabatan || "").toLowerCase().includes(search);
     return cocokStatus && cocokCari;
   });
 
@@ -447,7 +473,7 @@ function renderPegawaiTable() {
   tbody.innerHTML = filtered
     .map((p) => {
       const realIndex = appData.pegawai.findIndex((item) => item.id === p.id);
-      const kodeTampil = p.kodePegawai || `PGW-${String(realIndex + 1).padStart(3, "0")}`;
+      const kodeTampil = p.kodePegawai || `PGW-${String((realIndex >= 0 ? realIndex : 0) + 1).padStart(3, "0")}`;
       return `
       <tr>
         <td><strong>${kodeTampil}</strong></td>
@@ -460,7 +486,7 @@ function renderPegawaiTable() {
         <td class="action-cell no-print">
           <button type="button" class="btn btn-outline btn-sm" onclick="lihatBiodataPegawai(${realIndex})">View</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="bukaFormPegawai(${realIndex})">Edit</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="hapusPegawaiSupabase(${p.id})">Hapus</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="hapusPegawaiSupabase(${p.id}, ${realIndex})">Hapus</button>
         </td>
       </tr>
     `;
@@ -527,7 +553,7 @@ function tutupFormPegawai() {
   document.getElementById("modalFormPegawai").classList.add("hidden");
 }
 
-// SIMPAN KE SUPABASE (tabel public.pegawai: nama, jabatan, status, gaji)
+// SIMPAN KE SUPABASE ATAU LOKAL JIKA BELUM ADA CLIENT
 document.getElementById("pegawaiForm").addEventListener("submit", async function (e) {
   e.preventDefault();
   const editIndexRaw = document.getElementById("pegawaiEditIndex").value;
@@ -535,16 +561,58 @@ document.getElementById("pegawaiForm").addEventListener("submit", async function
 
   const gajiPokok = Number(document.getElementById("inputGajiPokok").value || 0);
   const tunjangan = Number(document.getElementById("inputTunjangan").value || 0);
+  const nama = document.getElementById("inputNamaPegawai").value.trim();
+  const jabatan = document.getElementById("inputJabatanPegawai").value;
+  const status = document.getElementById("inputStatusPegawai").value;
 
   const payloadSupabase = {
-    nama: document.getElementById("inputNamaPegawai").value.trim(),
-    jabatan: document.getElementById("inputJabatanPegawai").value,
-    status: document.getElementById("inputStatusPegawai").value,
+    nama,
+    jabatan,
+    status,
     gaji: gajiPokok + tunjangan
   };
 
   if (!window.supabaseClient) {
-    alert("Koneksi Supabase belum aktif.");
+    if (isEdit) {
+      const idx = Number(editIndexRaw);
+      appData.pegawai[idx] = {
+        ...appData.pegawai[idx],
+        nip: document.getElementById("inputNipPegawai").value.trim(),
+        nama,
+        alamat: document.getElementById("inputAlamatPegawai").value.trim(),
+        jabatan,
+        penugasan: document.getElementById("inputPenugasanPegawai").value.trim(),
+        gajiPokok,
+        tunjangan,
+        gaji: gajiPokok + tunjangan,
+        kehadiran: document.getElementById("inputKehadiran").value.trim() || "98%",
+        status
+      };
+    } else {
+      const nextId = appData.pegawai.length + 1;
+      appData.pegawai.push({
+        id: nextId,
+        kodePegawai: `PGW-${String(nextId).padStart(3, "0")}`,
+        nip: document.getElementById("inputNipPegawai").value.trim(),
+        nama,
+        alamat: document.getElementById("inputAlamatPegawai").value.trim(),
+        unit: "Klinik Indonesia Sehat",
+        jabatan,
+        penugasan: document.getElementById("inputPenugasanPegawai").value.trim(),
+        kehadiran: document.getElementById("inputKehadiran").value.trim() || "98%",
+        gajiPokok,
+        tunjangan,
+        gaji: gajiPokok + tunjangan,
+        status,
+        shift: "08:00 - 15:00 WITA",
+        fotoNama: DEFAULT_FOTO_PROFIL,
+        fotoSrc: DEFAULT_FOTO_PROFIL
+      });
+    }
+    alert("Data pegawai diperbarui di tampilan aplikasi!");
+    tutupFormPegawai();
+    bangunDataPendukung(appData.pegawai);
+    renderAll();
     return;
   }
 
@@ -572,18 +640,25 @@ document.getElementById("pegawaiForm").addEventListener("submit", async function
   }
 });
 
-async function hapusPegawaiSupabase(id) {
-  if (confirm("Hapus data pegawai ini dari database Supabase?")) {
-    const { error } = await supabaseClient
-      .from("pegawai")
-      .delete()
-      .eq("id", id);
+async function hapusPegawaiSupabase(id, realIndex = -1) {
+  if (!confirm("Hapus data pegawai ini?")) return;
 
-    if (error) {
-      alert("Gagal menghapus data: " + error.message);
-    } else {
-      loadAppDataFromSupabase(false);
-    }
+  if (!window.supabaseClient) {
+    if (realIndex >= 0) appData.pegawai.splice(realIndex, 1);
+    bangunDataPendukung(appData.pegawai);
+    renderAll();
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("pegawai")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Gagal menghapus data: " + error.message);
+  } else {
+    loadAppDataFromSupabase(false);
   }
 }
 
@@ -619,7 +694,14 @@ function renderKehadiranTable() {
 function tambahAbsensiCepat() {
   const first = appData.pegawai[0];
   if (!first) return;
-  appData.kehadiran.unshift({ tanggal: "Hari Ini", nama: first.nama, jabatan: first.jabatan, shift: "Pagi", jamMasuk: "08:00 WITA", status: "Hadir" });
+  appData.kehadiran.unshift({
+    tanggal: getTanggalHariIniPendek(),
+    nama: first.nama,
+    jabatan: first.jabatan,
+    shift: "Pagi",
+    jamMasuk: "08:00 WITA",
+    status: "Hadir"
+  });
   renderKehadiranTable();
 }
 
@@ -688,7 +770,7 @@ document.getElementById("pengumumanForm").addEventListener("submit", function (e
   appData.pengumuman.unshift({
     judul: document.getElementById("pengumumanJudul").value,
     isi: document.getElementById("pengumumanIsi").value,
-    tanggal: "Hari Ini"
+    tanggal: getTanggalHariIniPendek()
   });
   this.reset();
   renderPengumuman();
@@ -705,7 +787,7 @@ function renderPengumuman() {
 }
 
 function resetDemoData() {
-  if (confirm("Reset dan isi ulang 80 data pegawai ke database Supabase?")) {
+  if (confirm("Reset dan isi ulang 80 data pegawai?")) {
     loadAppDataFromSupabase(true);
   }
 }
