@@ -106,7 +106,7 @@
         </div>
         <div class="kop-meta">
           <span><strong>Laporan:</strong> <span id="printDocTitle">Dashboard SIMPEG</span></span>
-          <span><strong>Tanggal Cetak:</strong> <span id="printTanggalWaktu">30 November 2026</span></span>
+          <span><strong>Tanggal Cetak:</strong> <span id="printTanggalWaktu">-</span></span>
         </div>
       </div>
 
@@ -412,7 +412,7 @@
         <!-- BLOK TANDA TANGAN RESMI (TAMPIL SAAT CETAK) -->
         <div id="ttdPrintBlock" class="print-signature print-only">
           <div class="ttd-box">
-            <p id="ttdKotaTanggal">Kupang, 30 November 2026</p>
+            <p id="ttdKotaTanggal">Kupang, -</p>
             <p>Mengetahui,</p>
             <p class="ttd-jabatan">Admin HRD / Pengelola SIMPEG</p>
             <div class="ttd-space"></div>
@@ -443,7 +443,7 @@
           </div>
           <div class="kop-meta">
             <span><strong>Dokumen:</strong> Biodata Utuh Pegawai</span>
-            <span><strong>Tanggal Cetak:</strong> <span id="printBiodataTanggal">30 November 2026</span></span>
+            <span><strong>Tanggal Cetak:</strong> <span id="printBiodataTanggal">-</span></span>
           </div>
         </div>
 
@@ -503,7 +503,7 @@
 
         <div class="print-signature print-only">
           <div class="ttd-box">
-            <p id="ttdModalTanggal">Kupang, 30 November 2026</p>
+            <p id="ttdModalTanggal">Kupang, -</p>
             <p>Disahkan oleh,</p>
             <p class="ttd-jabatan">Bagian Kepegawaian Klinik</p>
             <div class="ttd-space"></div>
@@ -611,8 +611,48 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://wvjebnojoaxcvtrjvnpv.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2amVibm9qb2F4Y3Z0cmp2bnB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDEyMzg...";
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_ANON_KEY = "TEMPEL_ANON_KEY_LENGKAP_KAMU_DI_SINI";
+    const supabaseClient =
+      window.supabase && SUPABASE_ANON_KEY !== "TEMPEL_ANON_KEY_LENGKAP_KAMU_DI_SINI"
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+  </script>
+
+  <!-- SINKRONISASI TANGGAL OTOMATIS SAAT BERGANTI HARI -->
+  <script>
+    function sinkronkanTanggalOtomatis() {
+      const now = new Date();
+      const tgl = now.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+      const jam = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const cetakStr = `${tgl} • ${jam}`;
+      const ttdStr = `Kupang, ${tgl}`;
+
+      if (document.getElementById("printTanggalWaktu")) {
+        document.getElementById("printTanggalWaktu").textContent = cetakStr;
+      }
+      if (document.getElementById("printBiodataTanggal")) {
+        document.getElementById("printBiodataTanggal").textContent = cetakStr;
+      }
+      if (document.getElementById("ttdKotaTanggal")) {
+        document.getElementById("ttdKotaTanggal").textContent = ttdStr;
+      }
+      if (document.getElementById("ttdModalTanggal")) {
+        document.getElementById("ttdModalTanggal").textContent = ttdStr;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      sinkronkanTanggalOtomatis();
+      setInterval(sinkronkanTanggalOtomatis, 60000);
+    });
   </script>
 
   <!-- FILE LOGIKA UTAMA APLIKASI -->
