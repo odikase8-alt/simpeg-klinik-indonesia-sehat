@@ -57,7 +57,7 @@
             <p>SIMPEG Terpadu</p>
           </div>
         </div>
-        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Tutup Menu">&times;</button>
+        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Tutup Menu">×</button>
       </div>
 
       <nav class="sidebar-nav">
@@ -79,7 +79,7 @@
     <div class="main-container">
       <header class="topbar no-print">
         <div class="topbar-left">
-          <button type="button" id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Buka Menu">&#9776;</button>
+          <button type="button" id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Buka Menu">☰</button>
           <div>
             <h1 id="pageTitle">Dashboard</h1>
             <p id="pageSubtitle">Klinik Indonesia Sehat • Sistem Informasi Kepegawaian</p>
@@ -428,7 +428,7 @@
     <div class="modal-card modal-lg">
       <div class="modal-header no-print">
         <h3 id="modalBiodataTitle">Biodata Utuh — Pegawai</h3>
-        <button type="button" class="close-modal-btn" onclick="tutupModalBiodata()">&times;</button>
+        <button type="button" class="close-modal-btn" onclick="tutupModalBiodata()">×</button>
       </div>
       <div class="modal-body">
         <!-- Kop khusus saat cetak modal biodata -->
@@ -523,7 +523,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="formPegawaiTitle">Tambah Data Pegawai</h3>
-        <button type="button" class="close-modal-btn" onclick="tutupFormPegawai()">&times;</button>
+        <button type="button" class="close-modal-btn" onclick="tutupFormPegawai()">×</button>
       </div>
       <form id="pegawaiForm" class="modal-body stack-form">
         <input type="hidden" id="pegawaiEditIndex" />
@@ -607,6 +607,15 @@
     </div>
   </div>
 
+  <!-- SDK SUPABASE & KONFIGURASI DATABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://wvjebnojoaxcvtrjvnpv.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2amVibm9qb2F4Y3Z0cmp2bnB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDEyMzg...";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  </script>
+
+  <!-- FILE LOGIKA UTAMA APLIKASI -->
   <script src="script.js"></script>
 </body>
 </html>

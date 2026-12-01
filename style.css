@@ -908,7 +908,6 @@ textarea:focus,
   }
 }
 
-/* MODE CETAK (PRINT) AGAR RAPI */
 @media print {
   @page {
     size: A4 portrait;
